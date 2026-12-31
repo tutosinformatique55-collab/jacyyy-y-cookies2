@@ -1,6 +1,5 @@
-import { onParfums } from "./firebase.js";
-
-const PARFUMS_DEFAUT = [
+// ========== PARFUMS PAR DÉFAUT (secours) ==========
+let PARFUMS = [
   { id: 1, nom: "Classique", desc: "Vanille, pépites fondantes", prix: 1500, cat: "classique", type: "classique", img: "images/classique.png", dispo: true, nouveau: false },
   { id: 2, nom: "Chocolat au lait", desc: "Grosses pépites fondantes", prix: 1500, cat: "chocolat", type: "chocolat", img: "images/chocolat-lait.png", dispo: true, nouveau: false },
   { id: 3, nom: "Bissap", desc: "Hibiscus, note acidulée", prix: 2000, cat: "fruite", type: "bissap", img: "images/bissap.png", dispo: true, nouveau: true },
@@ -11,8 +10,6 @@ const PARFUMS_DEFAUT = [
   { id: 8, nom: "Trois chocolats", desc: "Noir, lait, blanc", prix: 2000, cat: "chocolat", type: "trois", img: "images/trois-chocolats.png", dispo: true, nouveau: false },
   { id: 9, nom: "Tout chocolat", desc: "Cacao intense", prix: 1500, cat: "chocolat", type: "tout", img: "images/tout-chocolat.png", dispo: true, nouveau: false },
 ];
-
-let PARFUMS = [...PARFUMS_DEFAUT];
 
 let tailleBox = 6;
 let box = [];
@@ -40,7 +37,10 @@ function renderGrille() {
       const nbDansBox = box.filter(id => id === p.id).length;
       const card = document.createElement("div");
       card.className = "cookie-card" + (p.dispo ? "" : " epuise");
-      const imgSrc = cookieDataURI(p.type);
+
+      // 👇 IMAGE RÉELLE si dispo, sinon SVG
+      const imgSrc = p.img || cookieDataURI(p.type);
+
       card.innerHTML = `
         ${p.nouveau ? '<span class="tag-nouveau">Nouveau</span>' : ''}
         <img class="cookie-img" src="${imgSrc}" alt="${p.nom}" onerror="this.src='${cookieDataURI(p.type)}'">
@@ -51,6 +51,7 @@ function renderGrille() {
         <p class="desc">${p.desc}</p>
         <p class="prix">${p.prix.toLocaleString('fr-FR')} FCFA</p>
       `;
+
       card.querySelector(".cookie-img").addEventListener("click", (e) => {
         e.stopPropagation();
         window.location.href = `parfum.html?id=${p.id}`;
@@ -65,6 +66,7 @@ function renderGrille() {
         if (box.length >= tailleBox) return;
         ajouterCookie(p.id, card);
       });
+
       grille.appendChild(card);
     });
 }
@@ -73,6 +75,7 @@ function ajouterCookie(id, cardEl) {
   box.push(id);
   renderGrille();
   renderBox();
+
   const img = cardEl.querySelector(".cookie-img");
   const start = img.getBoundingClientRect();
   const slot = boxGrid.querySelectorAll(".box-slot")[box.length - 1];
@@ -99,14 +102,16 @@ function renderBox() {
   if (!boxGrid) return;
   boxGrid.innerHTML = "";
   boxGrid.style.gridTemplateColumns = tailleBox === 12 ? "repeat(4, 1fr)" : "repeat(3, 1fr)";
+
   for (let i = 0; i < tailleBox; i++) {
     const slot = document.createElement("div");
     slot.className = "box-slot" + (box[i] ? " rempli" : "");
+
     if (box[i]) {
       const p = PARFUMS.find(x => x.id === box[i]);
       if (p) {
-        const imgSrc = cookieDataURI(p.type);
-        slot.innerHTML = `<img src="${cookieDataURI(p.type)}" alt="">`;
+        const imgSrc = p.img || cookieDataURI(p.type);
+        slot.innerHTML = `<img src="${imgSrc}" alt="" onerror="this.src='${cookieDataURI(p.type)}'">`;
         slot.addEventListener("click", () => retirerCookie(i));
       }
     } else {
@@ -114,8 +119,10 @@ function renderBox() {
     }
     boxGrid.appendChild(slot);
   }
+
   const restant = tailleBox - box.length;
   compteur.textContent = `${box.length} sur ${tailleBox} cookies`;
+
   if (restant > 0) {
     btnPanier.disabled = true;
     btnPanier.textContent = `Encore ${restant} à choisir`;
@@ -159,8 +166,7 @@ document.getElementById("btnCompleter")?.addEventListener("click", () => {
     guard++;
     const counts = dispos.map(p => ({ p, n: box.filter(id => id === p.id).length }));
     counts.sort((a, b) => a.n - b.n);
-    const choix = counts[0].p;
-    box.push(choix.id);
+    box.push(counts[0].p.id);
   }
   renderGrille();
   renderBox();
@@ -172,40 +178,7 @@ document.getElementById("btnVider")?.addEventListener("click", () => {
   renderBox();
 });
 
-document.getElementById("btnPanier")?.addEventListener("click", () => {
-  if (btnPanier.disabled) return;
-  const total = box.reduce((s, id) => s + (PARFUMS.find(p => p.id === id)?.prix || 0), 0);
-  localStorage.setItem("jacyyy_box_final", JSON.stringify(box));
-  localStorage.setItem("jacyyy_total", total);
-  window.location.href = "box-finale.html";
-});
-
-if (grille) {
-  renderGrille();
-  renderBox();
-}
-
-onParfums(list => {
-  if (list && list.length > 0) {
-    PARFUMS = list
-      .sort((a, b) => (a.ordre || 99) - (b.ordre || 99))
-      .map((p, i) => ({
-        id: p.ordre || (i + 1),
-        nom: p.nom,
-        desc: p.desc || "",
-        prix: p.prix,
-        cat: p.cat || "classique",
-        type: p.type || "classique",
-        img: p.img || `images/${p.type || "classique"}.png`,
-        dispo: p.dispo !== false,
-        nouveau: !!p.nouveau
-      }));
-    renderGrille();
-    renderBox();
-  }
-});
-
-// ==== Bouton panier robuste ====
+// ========== BOUTON PANIER ==========
 document.addEventListener("DOMContentLoaded", () => {
   const b = document.getElementById("btnPanier");
   if (b) {
@@ -218,3 +191,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 });
+
+// ========== AFFICHAGE IMMÉDIAT ==========
+if (grille) {
+  renderGrille();
+  renderBox();
+}
