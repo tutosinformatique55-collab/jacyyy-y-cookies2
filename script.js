@@ -39,7 +39,7 @@ function renderGrille() {
       card.className = "cookie-card" + (p.dispo ? "" : " epuise");
 
       // 👇 IMAGE RÉELLE si dispo, sinon SVG
-      const imgSrc = p.img || cookieDataURI(p.type);
+      const imgSrc = (p.img && p.img.trim() !== "") ? p.img : cookieDataURI(p.type);
 
       card.innerHTML = `
         ${p.nouveau ? '<span class="tag-nouveau">Nouveau</span>' : ''}
@@ -110,8 +110,8 @@ function renderBox() {
     if (box[i]) {
       const p = PARFUMS.find(x => x.id === box[i]);
       if (p) {
-        const imgSrc = p.img || cookieDataURI(p.type);
-        slot.innerHTML = `<img src="${imgSrc}" alt="" onerror="this.src='${cookieDataURI(p.type)}'">`;
+        const imgSrc = (p.img && p.img.trim() !== "") ? p.img : cookieDataURI(p.type);
+        slot.innerHTML = `<img src="${(p.img && p.img.trim() !== "") ? p.img : cookieDataURI(p.type)}" alt="" onerror="this.src='${cookieDataURI(p.type)}'">`;
         slot.addEventListener("click", () => retirerCookie(i));
       }
     } else {
