@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Seed parfums</title>
+</head>
+<body>
+  <h1>Injection des parfums dans Firestore…</h1>
+  <pre id="log"></pre>
+  <script type="module">
+    import { ajouterParfum, getParfums } from "./firebase.js";
+
+    const PARFUMS = [
+      { nom: "Classique", desc: "Vanille, pépites fondantes", prix: 1500, cat: "classique", type: "classique", dispo: true, nouveau: false, ordre: 1 },
+      { nom: "Chocolat au lait", desc: "Grosses pépites fondantes", prix: 1500, cat: "chocolat", type: "chocolat", dispo: true, nouveau: false, ordre: 2 },
+      { nom: "Bissap", desc: "Hibiscus, note acidulée", prix: 2000, cat: "fruite", type: "bissap", dispo: true, nouveau: true, ordre: 3 },
+      { nom: "Caramel beurre salé", desc: "Caramel fondant, fleur de sel", prix: 2000, cat: "gourmand", type: "caramel", dispo: true, nouveau: false, ordre: 4 },
+      { nom: "Chocolat blanc", desc: "Chocolat blanc, framboises", prix: 2000, cat: "chocolat", type: "chocolatBlanc", dispo: true, nouveau: false, ordre: 5 },
+      { nom: "Noix de coco", desc: "Coco râpée, moelleux", prix: 1500, cat: "gourmand", type: "coco", dispo: true, nouveau: false, ordre: 6 },
+      { nom: "Fruits rouges", desc: "Framboise, fraise", prix: 2000, cat: "fruite", type: "fruits", dispo: true, nouveau: false, ordre: 7 },
+      { nom: "Trois chocolats", desc: "Noir, lait, blanc", prix: 2000, cat: "chocolat", type: "trois", dispo: true, nouveau: false, ordre: 8 },
+      { nom: "Tout chocolat", desc: "Cacao intense", prix: 1500, cat: "chocolat", type: "tout", dispo: true, nouveau: false, ordre: 9 },
+    ];
+
+    const log = document.getElementById("log");
+    const existants = await getParfums();
+    if (existants.length > 0) {
+      log.textContent = "Parfums déjà présents : " + existants.length + " — rien à faire.";
+    } else {
+      for (const p of PARFUMS) {
+        await ajouterParfum(p);
+        log.textContent += "Ajouté : " + p.nom + "\n";
+      }
+      log.textContent += "\n✅ Terminé !";
+    }
+  </script>
+</body>
+</html>
