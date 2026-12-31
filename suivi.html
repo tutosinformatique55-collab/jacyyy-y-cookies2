@@ -56,19 +56,19 @@
       document.getElementById("btnSuivre").click();
     }
 
-    document.getElementById("btnSuivre").addEventListener("click", () => {
+    document.getElementById("btnSuivre").addEventListener("click", async () => {
       const num = document.getElementById("numCommande").value.trim().toUpperCase();
       const res = document.getElementById("resultatSuivi");
       if (!num) {
         res.innerHTML = `<p class="erreur">Entre un numéro de commande.</p>`;
         return;
       }
-      const data = localStorage.getItem("jacyyy_commande_" + num);
+      const data = await getCommande(num);
       if (!data) {
         res.innerHTML = `<p class="erreur">Aucune commande trouvée avec ce numéro. Vérifie et réessaie.</p>`;
         return;
       }
-      const cmd = JSON.parse(data);
+      const cmd = data;
       const statutActuel = cmd.statut || "recue";
 
       res.innerHTML = `
@@ -107,6 +107,11 @@
   majCompteurPanier();
   window.addEventListener("storage", majCompteurPanier);
 </script>
+
+
+  <script type="module">
+    import { getCommande } from "./firebase.js";
+  </script>
 
 </body>
 </html>

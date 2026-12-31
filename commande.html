@@ -136,7 +136,10 @@
     </div>
   </main>
 
-  <script>
+  
+  <script type="module">
+    import { enregistrerCommande } from "./firebase.js";
+
     // Récupère la box et le total depuis localStorage
     const boxIds = JSON.parse(localStorage.getItem("jacyyy_box_final") || "[]");
     const totalBox = parseInt(localStorage.getItem("jacyyy_total") || "0");
@@ -184,7 +187,7 @@
     dateInput.min = today;
 
     // Soumission
-    document.getElementById("formCommande").addEventListener("submit", (e) => {
+    document.getElementById("formCommande").addEventListener("submit", async (e) => {
       e.preventDefault();
       const numCommande = "JC-" + Date.now().toString().slice(-6);
 
@@ -205,6 +208,7 @@
         total: totalBox + frais
       };
       localStorage.setItem("jacyyy_commande_" + numCommande, JSON.stringify(data));
+      await enregistrerCommande(numCommande, data);
 
       // Message WhatsApp pré-rempli
       const lignes = [
@@ -253,6 +257,7 @@
       };
 
       localStorage.setItem("jacyyy_commande_" + numCommande, JSON.stringify(data));
+      await enregistrerCommande(numCommande, data);
       window.location.href = "confirmation.html?num=" + numCommande;
     });
   </script>

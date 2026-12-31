@@ -1,14 +1,8 @@
-const PARFUMS = [
-  { id: 1, nom: "Classique", desc: "Vanille, pépites fondantes", prix: 1500, cat: "classique", type: "classique", img: "https://pngimg.com/uploads/cookie/cookie_PNG13656.png", dispo: true, nouveau: false },
-  { id: 2, nom: "Chocolat au lait", desc: "Grosses pépites fondantes", prix: 1500, cat: "chocolat", type: "chocolat", img: "https://pngimg.com/uploads/cookie/cookie_PNG13657.png", dispo: true, nouveau: false },
-  { id: 3, nom: "Bissap", desc: "Hibiscus, note acidulée", prix: 2000, cat: "fruite", type: "bissap", img: "https://pngimg.com/uploads/cookie/cookie_PNG13658.png", dispo: true, nouveau: true },
-  { id: 4, nom: "Caramel beurre salé", desc: "Caramel fondant, fleur de sel", prix: 2000, cat: "gourmand", type: "caramel", img: "https://pngimg.com/uploads/cookie/cookie_PNG13659.png", dispo: true, nouveau: false },
-  { id: 5, nom: "Chocolat blanc", desc: "Chocolat blanc, framboises", prix: 2000, cat: "chocolat", type: "chocolatBlanc", img: "https://pngimg.com/uploads/cookie/cookie_PNG13660.png", dispo: true, nouveau: false },
-  { id: 6, nom: "Noix de coco", desc: "Coco râpée, moelleux", prix: 1500, cat: "gourmand", type: "coco", img: "https://pngimg.com/uploads/cookie/cookie_PNG13661.png", dispo: true, nouveau: false },
-  { id: 7, nom: "Fruits rouges", desc: "Framboise, fraise", prix: 2000, cat: "fruite", type: "fruits", img: "https://pngimg.com/uploads/cookie/cookie_PNG13662.png", dispo: true, nouveau: false },
-  { id: 8, nom: "Trois chocolats", desc: "Noir, lait, blanc", prix: 2000, cat: "chocolat", type: "trois", img: "https://pngimg.com/uploads/cookie/cookie_PNG13663.png", dispo: true, nouveau: false },
-  { id: 9, nom: "Tout chocolat", desc: "Cacao intense", prix: 1500, cat: "chocolat", type: "tout", img: "https://pngimg.com/uploads/cookie/cookie_PNG13664.png", dispo: true, nouveau: false },
-];
+
+import { onParfums } from "./firebase.js";
+
+let PARFUMS = [];
+
 
 let tailleBox = 6;
 let box = [];
@@ -184,4 +178,24 @@ document.getElementById("btnPanier")?.addEventListener("click", () => {
   localStorage.setItem("jacyyy_box_final", JSON.stringify(box));
   localStorage.setItem("jacyyy_total", total);
   window.location.href = "box-finale.html";
+});
+
+
+// ---- Chargement temps réel des parfums depuis Firestore ----
+onParfums(list => {
+  PARFUMS = list
+    .filter(p => p.dispo !== false || true) // on garde tout, mais on utilise dispo
+    .map(p => ({
+      id: p.ordre || p.id,   // id numérique pour le panier (fallback)
+      _fireId: p.id,
+      nom: p.nom,
+      desc: p.desc || "",
+      prix: p.prix,
+      cat: p.cat || "classique",
+      type: p.type || "classique",
+      dispo: p.dispo !== false,
+      nouveau: !!p.nouveau
+    }));
+  if (typeof renderGrille === "function") renderGrille();
+  if (typeof renderBox === "function") renderBox();
 });

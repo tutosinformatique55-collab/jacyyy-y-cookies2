@@ -98,7 +98,7 @@
 
   <script>
     // Dates bloquées (exemple, à personnaliser plus tard via l'admin)
-    const datesBloquees = JSON.parse(localStorage.getItem("jacyyy_dates_bloquees") || "[]");
+    let datesBloquees = [];
 
     let dateAffichee = new Date();
     const grille = document.getElementById("calendrierGrille");
@@ -173,6 +173,12 @@
   majCompteurPanier();
   window.addEventListener("storage", majCompteurPanier);
 </script>
+
+
+  <script type="module">
+    import { onDatesBloquees } from "./firebase.js";
+    window.__onDates = onDatesBloquees;
+  </script>
 
 </body>
 </html>

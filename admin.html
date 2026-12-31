@@ -9,20 +9,14 @@
   <link rel="stylesheet" href="admin.css">
 </head>
 <body>
-
   <div class="fleurs-deco">
     <div class="fleur fleur--tl"></div>
     <div class="fleur fleur--tr"></div>
     <div class="fleur fleur--bl"></div>
     <div class="fleur fleur--br"></div>
   </div>
-
   <header class="header">
     <div class="logo">Jacyyy.y<span>Admin · ESTD 2026</span></div>
-    <nav class="nav">
-      <a href="index.html">Site</a>
-      
-    </nav>
   </header>
 
   <main class="admin-page">
@@ -32,161 +26,137 @@
       <label>Mot de passe admin</label>
       <input type="password" id="mdpAdmin" placeholder="Entrez le mot de passe">
       <button id="btnLogin">Entrer</button>
-      <p class="hint">Mot de passe par défaut : <strong>J@cyyyAdmin#2026</strong></p>
     </div>
 
     <div id="adminPanel" style="display:none">
 
       <section class="admin-section">
-        <h2>📦 Commandes du jour</h2>
-        <div id="listeCommandes"></div>
+        <h2>📦 Commandes</h2>
+        <div id="listeCommandes">Chargement…</div>
       </section>
 
       <section class="admin-section">
         <h2>🍪 Gestion des parfums</h2>
         <form id="formParfum">
-          <input type="text" id="nomParfum" placeholder="Nom du parfum" required>
+          <input type="text" id="nomParfum" placeholder="Nom" required>
           <input type="text" id="descParfum" placeholder="Description">
-          <input type="number" id="prixParfum" placeholder="Prix (FCFA)" required>
+          <input type="number" id="prixParfum" placeholder="Prix FCFA" required>
           <select id="catParfum">
             <option value="classique">Classique</option>
             <option value="chocolat">Chocolaté</option>
             <option value="fruite">Fruité</option>
             <option value="gourmand">Gourmand</option>
           </select>
-          <button type="submit">Ajouter le parfum</button>
+          <button type="submit">Ajouter</button>
         </form>
-        <div id="listeParfums"></div>
+        <div id="listeParfums">Chargement…</div>
       </section>
 
       <section class="admin-section">
-        <h2>📅 Bloquer des dates (événements)</h2>
+        <h2>📅 Bloquer des dates</h2>
         <form id="formBloquer">
           <input type="date" id="dateBloque" required>
           <button type="submit">Bloquer</button>
         </form>
-        <div id="listeDatesBloquees"></div>
+        <div id="listeDatesBloquees">Chargement…</div>
       </section>
-
     </div>
   </main>
 
-  <script>
+  <script type="module">
+    import {
+      onCommandes, majStatutCommande,
+      onParfums, ajouterParfum, majParfum, supprimerParfum,
+      onDatesBloquees, bloquerDate, debloquerDate
+    } from "./firebase.js";
+
     const MDP = "J@cyyyAdmin#2026";
 
     document.getElementById("btnLogin").addEventListener("click", () => {
       if (document.getElementById("mdpAdmin").value === MDP) {
         document.getElementById("adminLogin").style.display = "none";
         document.getElementById("adminPanel").style.display = "block";
-        chargerAdmin();
-      } else {
-        alert("Mot de passe incorrect");
-      }
+        demarrer();
+      } else alert("Mot de passe incorrect");
     });
 
-    function chargerAdmin() {
-      // Commandes
-      const cmds = Object.keys(localStorage).filter(k => k.startsWith("jacyyy_commande_"));
-      const divCmd = document.getElementById("listeCommandes");
-      divCmd.innerHTML = cmds.length ? cmds.map(k => {
-        const c = JSON.parse(localStorage.getItem(k));
-        return `<div class="admin-item">
-          <strong>${c.num}</strong> · ${c.prenom} ${c.nom} · ${c.tel}<br>
-          📍 ${c.quartier} ${c.rue ? ", " + c.rue : ""} ${c.repere ? "(" + c.repere + ")" : ""}<br>
-          📅 ${c.date} (${c.creneau}) · ${c.total.toLocaleString('fr-FR')} FCFA
-          <div class="statuts">
-            ${["recue","preparation","livraison","livree"].map(s => `
-              <button class="statut-btn ${(c.statut||"recue")===s?'actif':''}" data-num="${c.num}" data-statut="${s}">${s}</button>
-            `).join("")}
-          </div>
-        </div>`;
-      }).join("") : "<p>Aucune commande pour l'instant.</p>";
+    let parfumsCache = [];
+    let commandesCache = [];
 
-      divCmd.querySelectorAll(".statut-btn").forEach(b => {
-        b.addEventListener("click", () => {
-          const c = JSON.parse(localStorage.getItem("jacyyy_commande_" + b.dataset.num));
-          c.statut = b.dataset.statut;
-          localStorage.setItem("jacyyy_commande_" + b.dataset.num, JSON.stringify(c));
-          chargerAdmin();
+    function demarrer() {
+      // Commandes temps réel
+      onCommandes(cmds => {
+        commandesCache = cmds.sort((a,b) => (b.date || "").localeCompare(a.date || ""));
+        document.getElementById("listeCommandes").innerHTML = cmds.length
+          ? commandesCache.map(c => `
+            <div class="admin-item">
+              <strong>${c.num || c.id}</strong> · ${c.prenom} ${c.nom} · ${c.tel}<br>
+              📍 ${c.quartier}${c.rue ? ", " + c.rue : ""}${c.repere ? " (" + c.repere + ")" : ""}<br>
+              📅 ${c.date} (${c.creneau}) · ${Number(c.total).toLocaleString('fr-FR')} FCFA
+              <div class="statuts">
+                ${["recue","preparation","livraison","livree"].map(s => `
+                  <button class="statut-btn ${(c.statut||"recue")===s?'actif':''}" data-id="${c.id}" data-statut="${s}">${s}</button>
+                `).join("")}
+              </div>
+            </div>`).join("")
+          : "Aucune commande.";
+
+        document.querySelectorAll(".statut-btn").forEach(b => {
+          b.onclick = () => majStatutCommande(b.dataset.id, b.dataset.statut);
         });
       });
 
-      // Dates bloquées
-      const dates = JSON.parse(localStorage.getItem("jacyyy_dates_bloquees") || "[]");
-      document.getElementById("listeDatesBloquees").innerHTML = dates.length
-        ? dates.map(d => `<span class="date-tag">${d} <button onclick="supprimerDate('${d}')">✕</button></span>`).join("")
-        : "<p>Aucune date bloquée.</p>";
-
-      // Parfums
-      const parfums = JSON.parse(localStorage.getItem("jacyyy_parfums_admin") || "[]");
-      document.getElementById("listeParfums").innerHTML = parfums.length
-        ? parfums.map((p, i) => `
-          <div class="admin-item">
-            <strong>${p.nom}</strong> · ${p.prix} FCFA · ${p.cat}
-            <span class="badges">
+      // Parfums temps réel
+      onParfums(list => {
+        parfumsCache = list.sort((a,b) => (a.ordre||99) - (b.ordre||99));
+        document.getElementById("listeParfums").innerHTML = parfumsCache.length
+          ? parfumsCache.map(p => `
+            <div class="admin-item">
+              <strong>${p.nom}</strong> · ${p.prix} FCFA · ${p.cat}
               ${p.nouveau ? '<span class="badge-nouveau">Nouveau</span>' : ''}
-              ${p.epuise ? '<span class="badge-epuise">Épuisé</span>' : ''}
-            </span>
-            <div class="actions">
-              <button onclick="toggleEpuise(${i})">${p.epuise ? "Remettre dispo" : "Marquer épuisé"}</button>
-              <button onclick="toggleNouveau(${i})">${p.nouveau ? "Retirer nouveau" : "Marquer nouveau"}</button>
-              <button onclick="supprimerParfum(${i})">Supprimer</button>
-            </div>
-          </div>`).join("")
-        : "<p>Aucun parfum ajouté.</p>";
+              ${!p.dispo ? '<span class="badge-epuise">Épuisé</span>' : ''}
+              <div class="actions">
+                <button onclick="toggleDispo('${p.id}', ${!p.dispo})">${!p.dispo ? "Remettre dispo" : "Marquer épuisé"}</button>
+                <button onclick="toggleNouveau('${p.id}', ${!p.nouveau})">${p.nouveau ? "Retirer nouveau" : "Marquer nouveau"}</button>
+                <button onclick="supprimer('${p.id}')">Supprimer</button>
+              </div>
+            </div>`).join("")
+          : "Aucun parfum.";
+      });
+
+      // Dates bloquées temps réel
+      onDatesBloquees(dates => {
+        document.getElementById("listeDatesBloquees").innerHTML = dates.length
+          ? dates.map(d => `<span class="date-tag">${d} <button onclick="debloquer('${d}')">✕</button></span>`).join("")
+          : "Aucune date bloquée.";
+      });
     }
 
-    window.supprimerDate = (d) => {
-      let dates = JSON.parse(localStorage.getItem("jacyyy_dates_bloquees") || "[]");
-      dates = dates.filter(x => x !== d);
-      localStorage.setItem("jacyyy_dates_bloquees", JSON.stringify(dates));
-      chargerAdmin();
-    };
+    // Actions globales
+    window.toggleDispo = (id, val) => majParfum(id, { dispo: val });
+    window.toggleNouveau = (id, val) => majParfum(id, { nouveau: val });
+    window.supprimer = (id) => { if(confirm("Supprimer ce parfum ?")) supprimerParfum(id); };
+    window.debloquer = (d) => debloquerDate(d);
 
-    window.toggleEpuise = (i) => {
-      const parfums = JSON.parse(localStorage.getItem("jacyyy_parfums_admin") || "[]");
-      parfums[i].epuise = !parfums[i].epuise;
-      localStorage.setItem("jacyyy_parfums_admin", JSON.stringify(parfums));
-      chargerAdmin();
-    };
-
-    window.toggleNouveau = (i) => {
-      const parfums = JSON.parse(localStorage.getItem("jacyyy_parfums_admin") || "[]");
-      parfums[i].nouveau = !parfums[i].nouveau;
-      localStorage.setItem("jacyyy_parfums_admin", JSON.stringify(parfums));
-      chargerAdmin();
-    };
-
-    window.supprimerParfum = (i) => {
-      const parfums = JSON.parse(localStorage.getItem("jacyyy_parfums_admin") || "[]");
-      parfums.splice(i, 1);
-      localStorage.setItem("jacyyy_parfums_admin", JSON.stringify(parfums));
-      chargerAdmin();
-    };
-
-    document.getElementById("formBloquer").addEventListener("submit", (e) => {
+    document.getElementById("formParfum").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const d = document.getElementById("dateBloque").value;
-      let dates = JSON.parse(localStorage.getItem("jacyyy_dates_bloquees") || "[]");
-      if (!dates.includes(d)) dates.push(d);
-      localStorage.setItem("jacyyy_dates_bloquees", JSON.stringify(dates));
-      chargerAdmin();
-    });
-
-    document.getElementById("formParfum").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const parfums = JSON.parse(localStorage.getItem("jacyyy_parfums_admin") || "[]");
-      parfums.push({
+      await ajouterParfum({
         nom: nomParfum.value,
         desc: descParfum.value,
         prix: parseInt(prixParfum.value),
         cat: catParfum.value,
-        epuise: false,
-        nouveau: true
+        type: "classique",
+        dispo: true,
+        nouveau: true,
+        ordre: parfumsCache.length + 1
       });
-      localStorage.setItem("jacyyy_parfums_admin", JSON.stringify(parfums));
-      document.getElementById("formParfum").reset();
-      chargerAdmin();
+      e.target.reset();
+    });
+
+    document.getElementById("formBloquer").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await bloquerDate(dateBloque.value);
+      e.target.reset();
     });
   </script>
 </body>
