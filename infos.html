@@ -56,5 +56,19 @@
          Remboursement Moov (et Airtel si nécessaire) si c'est de notre faute.</p>
     </section>
   </main>
+
+<script>
+  // Met à jour le compteur panier dans le header
+  function majCompteurPanier() {
+    const box = JSON.parse(localStorage.getItem("jacyyy_box") || "[]");
+    const n = box.length;
+    document.querySelectorAll(".panier").forEach(el => {
+      el.textContent = n;
+    });
+  }
+  majCompteurPanier();
+  window.addEventListener("storage", majCompteurPanier);
+</script>
+
 </body>
 </html>

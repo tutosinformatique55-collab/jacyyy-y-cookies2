@@ -20,7 +20,7 @@
   <header class="header">
     <div class="logo">Jacyyy.y<span>Admin · ESTD 2026</span></div>
     <nav class="nav">
-      <a href="composer.html">Site</a>
+      <a href="index.html">Site</a>
       <a href="admin.html" style="font-weight:700;color:var(--rose-fonce)">Admin</a>
     </nav>
   </header>
@@ -28,23 +28,20 @@
   <main class="admin-page">
     <h1>Espace Admin 🔧</h1>
 
-    <!-- Mot de passe simple -->
     <div id="adminLogin" class="admin-login">
       <label>Mot de passe admin</label>
       <input type="password" id="mdpAdmin" placeholder="Entrez le mot de passe">
       <button id="btnLogin">Entrer</button>
-      <p class="hint">Mot de passe par défaut : <strong>jacyyy2026</strong> (modifiable dans le code)</p>
+      <p class="hint">Mot de passe par défaut : <strong>jacyyy2026</strong></p>
     </div>
 
     <div id="adminPanel" style="display:none">
 
-      <!-- Commandes du jour -->
       <section class="admin-section">
         <h2>📦 Commandes du jour</h2>
         <div id="listeCommandes"></div>
       </section>
 
-      <!-- Gestion des parfums -->
       <section class="admin-section">
         <h2>🍪 Gestion des parfums</h2>
         <form id="formParfum">
@@ -62,7 +59,6 @@
         <div id="listeParfums"></div>
       </section>
 
-      <!-- Bloquer des dates -->
       <section class="admin-section">
         <h2>📅 Bloquer des dates (événements)</h2>
         <form id="formBloquer">
@@ -70,12 +66,6 @@
           <button type="submit">Bloquer</button>
         </form>
         <div id="listeDatesBloquees"></div>
-      </section>
-
-      <!-- Demandes événements -->
-      <section class="admin-section">
-        <h2>🎉 Demandes d'événements</h2>
-        <div id="listeEvents"></div>
       </section>
 
     </div>
@@ -102,11 +92,11 @@
         const c = JSON.parse(localStorage.getItem(k));
         return `<div class="admin-item">
           <strong>${c.num}</strong> · ${c.prenom} ${c.nom} · ${c.tel}<br>
-          📍 ${c.quartier}, ${c.rue} (${c.repere})<br>
+          📍 ${c.quartier} ${c.rue ? ", " + c.rue : ""} ${c.repere ? "(" + c.repere + ")" : ""}<br>
           📅 ${c.date} (${c.creneau}) · ${c.total.toLocaleString('fr-FR')} FCFA
           <div class="statuts">
             ${["recue","preparation","livraison","livree"].map(s => `
-              <button class="statut-btn ${c.statut===s?'actif':''}" data-num="${c.num}" data-statut="${s}">${s}</button>
+              <button class="statut-btn ${(c.statut||"recue")===s?'actif':''}" data-num="${c.num}" data-statut="${s}">${s}</button>
             `).join("")}
           </div>
         </div>`;
@@ -130,7 +120,19 @@
       // Parfums
       const parfums = JSON.parse(localStorage.getItem("jacyyy_parfums_admin") || "[]");
       document.getElementById("listeParfums").innerHTML = parfums.length
-        ? parfums.map(p => `<div class="admin-item"><strong>${p.nom}</strong> · ${p.prix} FCFA · ${p.cat}</div>`).join("")
+        ? parfums.map((p, i) => `
+          <div class="admin-item">
+            <strong>${p.nom}</strong> · ${p.prix} FCFA · ${p.cat}
+            <span class="badges">
+              ${p.nouveau ? '<span class="badge-nouveau">Nouveau</span>' : ''}
+              ${p.epuise ? '<span class="badge-epuise">Épuisé</span>' : ''}
+            </span>
+            <div class="actions">
+              <button onclick="toggleEpuise(${i})">${p.epuise ? "Remettre dispo" : "Marquer épuisé"}</button>
+              <button onclick="toggleNouveau(${i})">${p.nouveau ? "Retirer nouveau" : "Marquer nouveau"}</button>
+              <button onclick="supprimerParfum(${i})">Supprimer</button>
+            </div>
+          </div>`).join("")
         : "<p>Aucun parfum ajouté.</p>";
     }
 
@@ -138,6 +140,27 @@
       let dates = JSON.parse(localStorage.getItem("jacyyy_dates_bloquees") || "[]");
       dates = dates.filter(x => x !== d);
       localStorage.setItem("jacyyy_dates_bloquees", JSON.stringify(dates));
+      chargerAdmin();
+    };
+
+    window.toggleEpuise = (i) => {
+      const parfums = JSON.parse(localStorage.getItem("jacyyy_parfums_admin") || "[]");
+      parfums[i].epuise = !parfums[i].epuise;
+      localStorage.setItem("jacyyy_parfums_admin", JSON.stringify(parfums));
+      chargerAdmin();
+    };
+
+    window.toggleNouveau = (i) => {
+      const parfums = JSON.parse(localStorage.getItem("jacyyy_parfums_admin") || "[]");
+      parfums[i].nouveau = !parfums[i].nouveau;
+      localStorage.setItem("jacyyy_parfums_admin", JSON.stringify(parfums));
+      chargerAdmin();
+    };
+
+    window.supprimerParfum = (i) => {
+      const parfums = JSON.parse(localStorage.getItem("jacyyy_parfums_admin") || "[]");
+      parfums.splice(i, 1);
+      localStorage.setItem("jacyyy_parfums_admin", JSON.stringify(parfums));
       chargerAdmin();
     };
 
@@ -157,7 +180,9 @@
         nom: nomParfum.value,
         desc: descParfum.value,
         prix: parseInt(prixParfum.value),
-        cat: catParfum.value
+        cat: catParfum.value,
+        epuise: false,
+        nouveau: true
       });
       localStorage.setItem("jacyyy_parfums_admin", JSON.stringify(parfums));
       document.getElementById("formParfum").reset();

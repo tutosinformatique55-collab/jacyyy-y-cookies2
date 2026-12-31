@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rechercher un parfum · Jacyyy.y Cookies</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Pacifico&family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="recherche.css">
+</head>
+<body>
+  <div class="fleurs-deco">
+    <div class="fleur fleur--tl"></div>
+    <div class="fleur fleur--tr"></div>
+    <div class="fleur fleur--bl"></div>
+    <div class="fleur fleur--br"></div>
+  </div>
+
+  <header class="header">
+    <div class="logo">Jacyyy.y<span>Cookies · ESTD 2026</span></div>
+    <nav class="nav">
+      <a href="composer.html">Composer ma box</a>
+      <a href="produits.html">Produits</a>
+      <a href="evenements.html">Événements</a>
+      <a href="infos.html">Infos pratiques</a>
+      <a href="suivi.html">Suivi</a>
+      <a href="commande.html">Panier <span class="panier">0</span></a>
+    </nav>
+    <button class="burger">☰</button>
+  </header>
+
+  <main class="recherche-page">
+    <h1>Rechercher un parfum 🔎</h1>
+    <p class="sous-titre">Tape le nom d'un parfum pour voir s'il est disponible.</p>
+
+    <div class="recherche-bar">
+      <input type="text" id="champRecherche" placeholder="Ex: bissap, chocolat...">
+    </div>
+
+    <div id="resultatsRecherche" class="resultats-recherche"></div>
+  </main>
+
+  <script src="cookies-svg.js"></script>
+  <script>
+    const PARFUMS = [
+      { id: 1, nom: "Classique", desc: "Vanille, pépites fondantes", prix: 1500, cat: "classique", type: "classique", dispo: true, nouveau: false },
+      { id: 2, nom: "Chocolat au lait", desc: "Grosses pépites fondantes", prix: 1500, cat: "chocolat", type: "chocolat", dispo: true, nouveau: false },
+      { id: 3, nom: "Bissap", desc: "Hibiscus, note acidulée", prix: 2000, cat: "fruite", type: "bissap", dispo: true, nouveau: true },
+      { id: 4, nom: "Caramel beurre salé", desc: "Caramel fondant, fleur de sel", prix: 2000, cat: "gourmand", type: "caramel", dispo: true, nouveau: false },
+      { id: 5, nom: "Chocolat blanc", desc: "Chocolat blanc, framboises", prix: 2000, cat: "chocolat", type: "chocolatBlanc", dispo: true, nouveau: false },
+      { id: 6, nom: "Noix de coco", desc: "Coco râpée, moelleux", prix: 1500, cat: "gourmand", type: "coco", dispo: true, nouveau: false },
+      { id: 7, nom: "Fruits rouges", desc: "Framboise, fraise", prix: 2000, cat: "fruite", type: "fruits", dispo: true, nouveau: false },
+      { id: 8, nom: "Trois chocolats", desc: "Noir, lait, blanc", prix: 2000, cat: "chocolat", type: "trois", dispo: true, nouveau: false },
+      { id: 9, nom: "Tout chocolat", desc: "Cacao intense", prix: 1500, cat: "chocolat", type: "tout", dispo: true, nouveau: false }
+    ];
+
+    const champ = document.getElementById("champRecherche");
+    const resultats = document.getElementById("resultatsRecherche");
+
+    function filtrer() {
+      const q = champ.value.trim().toLowerCase();
+      const list = PARFUMS.filter(p => p.nom.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q));
+      resultats.innerHTML = list.length ? list.map(p => `
+        <div class="resultat-carte">
+          <img src="${cookieDataURI(p.type)}" alt="${p.nom}">
+          <div>
+            <h3>${p.nom} ${p.nouveau ? "🔥" : ""}</h3>
+            <p>${p.desc}</p>
+            <strong>${p.prix.toLocaleString('fr-FR')} FCFA</strong>
+            <span class="dispo ${p.dispo ? "oui" : "non"}">${p.dispo ? "✅ Disponible" : "❌ Épuisé"}</span>
+          </div>
+        </div>
+      `).join("") : "<p>Aucun parfum trouvé.</p>";
+    }
+
+    champ.addEventListener("input", filtrer);
+    filtrer();
+  </script>
+</body>
+</html>

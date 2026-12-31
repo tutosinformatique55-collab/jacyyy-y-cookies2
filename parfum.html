@@ -67,5 +67,19 @@
       window.location.href = "composer.html";
     });
   </script>
+
+<script>
+  // Met à jour le compteur panier dans le header
+  function majCompteurPanier() {
+    const box = JSON.parse(localStorage.getItem("jacyyy_box") || "[]");
+    const n = box.length;
+    document.querySelectorAll(".panier").forEach(el => {
+      el.textContent = n;
+    });
+  }
+  majCompteurPanier();
+  window.addEventListener("storage", majCompteurPanier);
+</script>
+
 </body>
 </html>

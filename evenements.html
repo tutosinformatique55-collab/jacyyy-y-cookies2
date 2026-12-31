@@ -98,7 +98,7 @@
 
   <script>
     // Dates bloquées (exemple, à personnaliser plus tard via l'admin)
-    const datesBloquees = ["2026-12-25", "2026-12-31", "2027-01-01"];
+    const datesBloquees = JSON.parse(localStorage.getItem("jacyyy_dates_bloquees") || "[]");
 
     let dateAffichee = new Date();
     const grille = document.getElementById("calendrierGrille");
@@ -160,5 +160,19 @@
       window.location.href = `https://wa.me/241065862173?text=${encodeURIComponent(lignes)}`;
     });
   </script>
+
+<script>
+  // Met à jour le compteur panier dans le header
+  function majCompteurPanier() {
+    const box = JSON.parse(localStorage.getItem("jacyyy_box") || "[]");
+    const n = box.length;
+    document.querySelectorAll(".panier").forEach(el => {
+      el.textContent = n;
+    });
+  }
+  majCompteurPanier();
+  window.addEventListener("storage", majCompteurPanier);
+</script>
+
 </body>
 </html>
