@@ -40,7 +40,7 @@ function renderGrille() {
       const nbDansBox = box.filter(id => id === p.id).length;
       const card = document.createElement("div");
       card.className = "cookie-card" + (p.dispo ? "" : " epuise");
-      const imgSrc = p.img || cookieDataURI(p.type);
+      const imgSrc = cookieDataURI(p.type);
       card.innerHTML = `
         ${p.nouveau ? '<span class="tag-nouveau">Nouveau</span>' : ''}
         <img class="cookie-img" src="${imgSrc}" alt="${p.nom}" onerror="this.src='${cookieDataURI(p.type)}'">
@@ -105,8 +105,8 @@ function renderBox() {
     if (box[i]) {
       const p = PARFUMS.find(x => x.id === box[i]);
       if (p) {
-        const imgSrc = p.img || cookieDataURI(p.type);
-        slot.innerHTML = `<img src="${imgSrc}" alt="">`;
+        const imgSrc = cookieDataURI(p.type);
+        slot.innerHTML = `<img src="${cookieDataURI(p.type)}" alt="">`;
         slot.addEventListener("click", () => retirerCookie(i));
       }
     } else {
@@ -202,5 +202,19 @@ onParfums(list => {
       }));
     renderGrille();
     renderBox();
+  }
+});
+
+// ==== Bouton panier robuste ====
+document.addEventListener("DOMContentLoaded", () => {
+  const b = document.getElementById("btnPanier");
+  if (b) {
+    b.addEventListener("click", () => {
+      if (b.disabled) return;
+      const total = box.reduce((s, id) => s + (PARFUMS.find(p => p.id === id)?.prix || 0), 0);
+      localStorage.setItem("jacyyy_box_final", JSON.stringify(box));
+      localStorage.setItem("jacyyy_total", total);
+      window.location.href = "box-finale.html";
+    });
   }
 });

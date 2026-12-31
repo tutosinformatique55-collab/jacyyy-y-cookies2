@@ -118,3 +118,16 @@
     window.location.href = "composer.html";
   });
 </script>
+
+<script>
+  document.getElementById("btnPanierFinal")?.addEventListener("click", () => {
+    const boxIds = JSON.parse(localStorage.getItem("jacyyy_box_final") || "[]");
+    const total = localStorage.getItem("jacyyy_total") || "0";
+    if (!boxIds.length) {
+      const fallbackBox = JSON.parse(localStorage.getItem("jacyyy_box") || "[]");
+      localStorage.setItem("jacyyy_box_final", JSON.stringify(fallbackBox));
+    }
+    localStorage.setItem("jacyyy_total", total);
+    window.location.href = "commande.html";
+  });
+</script>
