@@ -1,13 +1,25 @@
-
 import { onParfums } from "./firebase.js";
 
-let PARFUMS = [];
+// ==== Liste de secours (toujours affichée si Firestore est vide) ====
+const PARFUMS_DEFAUT = [
+  { id: 1, nom: "Classique", desc: "Vanille, pépites fondantes", prix: 1500, cat: "classique", type: "classique", dispo: true, nouveau: false },
+  { id: 2, nom: "Chocolat au lait", desc: "Grosses pépites fondantes", prix: 1500, cat: "chocolat", type: "chocolat", dispo: true, nouveau: false },
+  { id: 3, nom: "Bissap", desc: "Hibiscus, note acidulée", prix: 2000, cat: "fruite", type: "bissap", dispo: true, nouveau: true },
+  { id: 4, nom: "Caramel beurre salé", desc: "Caramel fondant, fleur de sel", prix: 2000, cat: "gourmand", type: "caramel", dispo: true, nouveau: false },
+  { id: 5, nom: "Chocolat blanc", desc: "Chocolat blanc, framboises", prix: 2000, cat: "chocolat", type: "chocolatBlanc", dispo: true, nouveau: false },
+  { id: 6, nom: "Noix de coco", desc: "Coco râpée, moelleux", prix: 1500, cat: "gourmand", type: "coco", dispo: true, nouveau: false },
+  { id: 7, nom: "Fruits rouges", desc: "Framboise, fraise", prix: 2000, cat: "fruite", type: "fruits", dispo: true, nouveau: false },
+  { id: 8, nom: "Trois chocolats", desc: "Noir, lait, blanc", prix: 2000, cat: "chocolat", type: "trois", dispo: true, nouveau: false },
+  { id: 9, nom: "Tout chocolat", desc: "Cacao intense", prix: 1500, cat: "chocolat", type: "tout", dispo: true, nouveau: false },
+];
 
+let PARFUMS = [...PARFUMS_DEFAUT];
 
 let tailleBox = 6;
 let box = [];
 let filtreActif = "tous";
 
+// Récupérer la box si on revient de l'écran Parfum
 const boxSauvee = JSON.parse(localStorage.getItem("jacyyy_box") || "[]");
 if (boxSauvee.length) {
   box = boxSauvee;
@@ -30,9 +42,10 @@ function renderGrille() {
       const nbDansBox = box.filter(id => id === p.id).length;
       const card = document.createElement("div");
       card.className = "cookie-card" + (p.dispo ? "" : " epuise");
+      const svg = cookieDataURI(p.type);
       card.innerHTML = `
         ${p.nouveau ? '<span class="tag-nouveau">Nouveau</span>' : ''}
-        <img class="cookie-img" src="${p.img}" alt="${p.nom}">
+        <img class="cookie-img" src="${svg}" alt="${p.nom}">
         <span class="badge-ajout ${nbDansBox ? 'actif' : ''}">
           ${p.dispo ? (nbDansBox || '+') : '✕'}
         </span>
@@ -40,7 +53,6 @@ function renderGrille() {
         <p class="desc">${p.desc}</p>
         <p class="prix">${p.prix.toLocaleString('fr-FR')} FCFA</p>
       `;
-
       card.querySelector(".cookie-img").addEventListener("click", (e) => {
         e.stopPropagation();
         window.location.href = `parfum.html?id=${p.id}`;
@@ -94,8 +106,10 @@ function renderBox() {
     slot.className = "box-slot" + (box[i] ? " rempli" : "");
     if (box[i]) {
       const p = PARFUMS.find(x => x.id === box[i]);
-      slot.innerHTML = `<img src="${p.img}" alt="">`;
-      slot.addEventListener("click", () => retirerCookie(i));
+      if (p) {
+        slot.innerHTML = `<img src="${cookieDataURI(p.type)}" alt="">`;
+        slot.addEventListener("click", () => retirerCookie(i));
+      }
     } else {
       slot.innerHTML = `<span class="coeur">♡</span>`;
     }
@@ -108,7 +122,7 @@ function renderBox() {
     btnPanier.textContent = `Encore ${restant} à choisir`;
   } else {
     btnPanier.disabled = false;
-    const total = box.reduce((s, id) => s + PARFUMS.find(p => p.id === id).prix, 0);
+    const total = box.reduce((s, id) => s + (PARFUMS.find(p => p.id === id)?.prix || 0), 0);
     btnPanier.textContent = `Ajouter au panier, ${total.toLocaleString('fr-FR')} FCFA`;
   }
 }
@@ -161,41 +175,34 @@ document.getElementById("btnVider")?.addEventListener("click", () => {
 
 document.getElementById("btnPanier")?.addEventListener("click", () => {
   if (btnPanier.disabled) return;
-  const total = box.reduce((s, id) => s + PARFUMS.find(p => p.id === id).prix, 0);
-  localStorage.setItem("jacyyy_total", total);
-  window.location.href = "box-finale.html";
-});
-
-if (grille) {
-  renderGrille();
-  renderBox();
-}
-
-// Sauvegarder la box avant redirection
-document.getElementById("btnPanier")?.addEventListener("click", () => {
-  if (btnPanier.disabled) return;
-  const total = box.reduce((s, id) => s + PARFUMS.find(p => p.id === id).prix, 0);
+  const total = box.reduce((s, id) => s + (PARFUMS.find(p => p.id === id)?.prix || 0), 0);
   localStorage.setItem("jacyyy_box_final", JSON.stringify(box));
   localStorage.setItem("jacyyy_total", total);
   window.location.href = "box-finale.html";
 });
 
+// Affiche IMMÉDIATEMENT les 9 parfums par défaut
+if (grille) {
+  renderGrille();
+  renderBox();
+}
 
-// ---- Chargement temps réel des parfums depuis Firestore ----
+// Puis essaie de charger Firestore (si dispo, remplace)
 onParfums(list => {
-  PARFUMS = list
-    .filter(p => p.dispo !== false || true) // on garde tout, mais on utilise dispo
-    .map(p => ({
-      id: p.ordre || p.id,   // id numérique pour le panier (fallback)
-      _fireId: p.id,
-      nom: p.nom,
-      desc: p.desc || "",
-      prix: p.prix,
-      cat: p.cat || "classique",
-      type: p.type || "classique",
-      dispo: p.dispo !== false,
-      nouveau: !!p.nouveau
-    }));
-  if (typeof renderGrille === "function") renderGrille();
-  if (typeof renderBox === "function") renderBox();
+  if (list && list.length > 0) {
+    PARFUMS = list
+      .sort((a, b) => (a.ordre || 99) - (b.ordre || 99))
+      .map((p, i) => ({
+        id: p.ordre || (i + 1),
+        nom: p.nom,
+        desc: p.desc || "",
+        prix: p.prix,
+        cat: p.cat || "classique",
+        type: p.type || "classique",
+        dispo: p.dispo !== false,
+        nouveau: !!p.nouveau
+      }));
+    renderGrille();
+    renderBox();
+  }
 });
