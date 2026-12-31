@@ -1,16 +1,15 @@
 import { onParfums } from "./firebase.js";
 
-// ==== Liste de secours (toujours affichée si Firestore est vide) ====
 const PARFUMS_DEFAUT = [
-  { id: 1, nom: "Classique", desc: "Vanille, pépites fondantes", prix: 1500, cat: "classique", type: "classique", dispo: true, nouveau: false },
-  { id: 2, nom: "Chocolat au lait", desc: "Grosses pépites fondantes", prix: 1500, cat: "chocolat", type: "chocolat", dispo: true, nouveau: false },
-  { id: 3, nom: "Bissap", desc: "Hibiscus, note acidulée", prix: 2000, cat: "fruite", type: "bissap", dispo: true, nouveau: true },
-  { id: 4, nom: "Caramel beurre salé", desc: "Caramel fondant, fleur de sel", prix: 2000, cat: "gourmand", type: "caramel", dispo: true, nouveau: false },
-  { id: 5, nom: "Chocolat blanc", desc: "Chocolat blanc, framboises", prix: 2000, cat: "chocolat", type: "chocolatBlanc", dispo: true, nouveau: false },
-  { id: 6, nom: "Noix de coco", desc: "Coco râpée, moelleux", prix: 1500, cat: "gourmand", type: "coco", dispo: true, nouveau: false },
-  { id: 7, nom: "Fruits rouges", desc: "Framboise, fraise", prix: 2000, cat: "fruite", type: "fruits", dispo: true, nouveau: false },
-  { id: 8, nom: "Trois chocolats", desc: "Noir, lait, blanc", prix: 2000, cat: "chocolat", type: "trois", dispo: true, nouveau: false },
-  { id: 9, nom: "Tout chocolat", desc: "Cacao intense", prix: 1500, cat: "chocolat", type: "tout", dispo: true, nouveau: false },
+  { id: 1, nom: "Classique", desc: "Vanille, pépites fondantes", prix: 1500, cat: "classique", type: "classique", img: "images/classique.png", dispo: true, nouveau: false },
+  { id: 2, nom: "Chocolat au lait", desc: "Grosses pépites fondantes", prix: 1500, cat: "chocolat", type: "chocolat", img: "images/chocolat-lait.png", dispo: true, nouveau: false },
+  { id: 3, nom: "Bissap", desc: "Hibiscus, note acidulée", prix: 2000, cat: "fruite", type: "bissap", img: "images/bissap.png", dispo: true, nouveau: true },
+  { id: 4, nom: "Caramel beurre salé", desc: "Caramel fondant, fleur de sel", prix: 2000, cat: "gourmand", type: "caramel", img: "images/caramel.png", dispo: true, nouveau: false },
+  { id: 5, nom: "Chocolat blanc", desc: "Chocolat blanc, framboises", prix: 2000, cat: "chocolat", type: "chocolatBlanc", img: "images/chocolat-blanc.png", dispo: true, nouveau: false },
+  { id: 6, nom: "Noix de coco", desc: "Coco râpée, moelleux", prix: 1500, cat: "gourmand", type: "coco", img: "images/coco.png", dispo: true, nouveau: false },
+  { id: 7, nom: "Fruits rouges", desc: "Framboise, fraise", prix: 2000, cat: "fruite", type: "fruits", img: "images/fruits-rouges.png", dispo: true, nouveau: false },
+  { id: 8, nom: "Trois chocolats", desc: "Noir, lait, blanc", prix: 2000, cat: "chocolat", type: "trois", img: "images/trois-chocolats.png", dispo: true, nouveau: false },
+  { id: 9, nom: "Tout chocolat", desc: "Cacao intense", prix: 1500, cat: "chocolat", type: "tout", img: "images/tout-chocolat.png", dispo: true, nouveau: false },
 ];
 
 let PARFUMS = [...PARFUMS_DEFAUT];
@@ -19,7 +18,6 @@ let tailleBox = 6;
 let box = [];
 let filtreActif = "tous";
 
-// Récupérer la box si on revient de l'écran Parfum
 const boxSauvee = JSON.parse(localStorage.getItem("jacyyy_box") || "[]");
 if (boxSauvee.length) {
   box = boxSauvee;
@@ -42,10 +40,10 @@ function renderGrille() {
       const nbDansBox = box.filter(id => id === p.id).length;
       const card = document.createElement("div");
       card.className = "cookie-card" + (p.dispo ? "" : " epuise");
-      const svg = cookieDataURI(p.type);
+      const imgSrc = p.img || cookieDataURI(p.type);
       card.innerHTML = `
         ${p.nouveau ? '<span class="tag-nouveau">Nouveau</span>' : ''}
-        <img class="cookie-img" src="${svg}" alt="${p.nom}">
+        <img class="cookie-img" src="${imgSrc}" alt="${p.nom}" onerror="this.src='${cookieDataURI(p.type)}'">
         <span class="badge-ajout ${nbDansBox ? 'actif' : ''}">
           ${p.dispo ? (nbDansBox || '+') : '✕'}
         </span>
@@ -107,7 +105,8 @@ function renderBox() {
     if (box[i]) {
       const p = PARFUMS.find(x => x.id === box[i]);
       if (p) {
-        slot.innerHTML = `<img src="${cookieDataURI(p.type)}" alt="">`;
+        const imgSrc = p.img || cookieDataURI(p.type);
+        slot.innerHTML = `<img src="${imgSrc}" alt="">`;
         slot.addEventListener("click", () => retirerCookie(i));
       }
     } else {
@@ -181,13 +180,11 @@ document.getElementById("btnPanier")?.addEventListener("click", () => {
   window.location.href = "box-finale.html";
 });
 
-// Affiche IMMÉDIATEMENT les 9 parfums par défaut
 if (grille) {
   renderGrille();
   renderBox();
 }
 
-// Puis essaie de charger Firestore (si dispo, remplace)
 onParfums(list => {
   if (list && list.length > 0) {
     PARFUMS = list
@@ -199,6 +196,7 @@ onParfums(list => {
         prix: p.prix,
         cat: p.cat || "classique",
         type: p.type || "classique",
+        img: p.img || `images/${p.type || "classique"}.png`,
         dispo: p.dispo !== false,
         nouveau: !!p.nouveau
       }));
