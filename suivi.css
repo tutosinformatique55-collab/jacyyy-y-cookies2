@@ -86,3 +86,19 @@
   text-align: right;
   margin-top: 16px;
 }
+
+/* Corriger l'affichage de la timeline */
+.etape {
+  color: #c9b6b8 !important;
+  opacity: 0.6 !important;
+}
+.etape.faite {
+  color: var(--rose-fonce) !important;
+  opacity: 1 !important;
+}
+.etape.faite .icone {
+  filter: none;
+}
+.etape:not(.faite) .icone {
+  filter: grayscale(1) opacity(0.5);
+}

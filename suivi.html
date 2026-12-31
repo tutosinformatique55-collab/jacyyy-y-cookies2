@@ -78,12 +78,16 @@
           <p class="suivi-livraison">📍 ${cmd.quartier}, ${cmd.rue} (${cmd.repere})</p>
           <p class="suivi-date">📅 ${cmd.date} — ${cmd.creneau}</p>
           <div class="timeline">
-            ${STATUTS.map(s => `
-              <div class="etape ${STATUTS.findIndex(x => x.cle === statutActuel) >= STATUTS.findIndex(x => x.cle === s.cle) ? 'faite' : ''}">
+            ${STATUTS.map(s => {
+              const idxActuel = STATUTS.findIndex(x => x.cle === statutActuel);
+              const idxEtape = STATUTS.findIndex(x => x.cle === s.cle);
+              const faite = idxEtape <= idxActuel;
+              return `
+              <div class="etape ${faite ? 'faite' : ''}">
                 <span class="icone">${s.icone}</span>
                 <span class="label">${s.label}</span>
-              </div>
-            `).join("")}
+              </div>`;
+            }).join("")}
           </div>
           <p class="suivi-total">Total : <strong>${cmd.total.toLocaleString('fr-FR')} FCFA</strong></p>
         </div>
