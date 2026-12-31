@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Suivi de commande · Jacyyy.y Cookies</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Pacifico&family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="suivi.css">
+</head>
+<body>
+
+  <div class="fleurs-deco">
+    <div class="fleur fleur--tl"></div>
+    <div class="fleur fleur--tr"></div>
+    <div class="fleur fleur--bl"></div>
+    <div class="fleur fleur--br"></div>
+  </div>
+
+  <header class="header">
+    <div class="logo">Jacyyy.y<span>Cookies · ESTD 2026</span></div>
+    <nav class="nav">
+      <a href="composer.html">Composer ma box</a>
+      <a href="produits.html">Produits</a>
+      <a href="evenements.html">Événements</a>
+      <a href="infos.html">Infos pratiques</a>
+      <a href="commande.html">Panier <span class="panier">0</span></a>
+    </nav>
+    <button class="burger">☰</button>
+  </header>
+
+  <main class="suivi-page">
+    <h1>Suivre ma commande 🔎</h1>
+    <p class="sous-titre">Entre ton numéro de commande (ex: JC-123456) pour voir où elle en est.</p>
+
+    <div class="suivi-form">
+      <input type="text" id="numCommande" placeholder="JC-123456">
+      <button id="btnSuivre">Suivre</button>
+    </div>
+
+    <div id="resultatSuivi" class="resultat-suivi"></div>
+  </main>
+
+  <script>
+    const STATUTS = [
+      { cle: "recue",      label: "Commande reçue",       icone: "📥" },
+      { cle: "preparation", label: "En préparation",       icone: "👩‍🍳" },
+      { cle: "livraison",  label: "En cours de livraison", icone: "🚚" },
+      { cle: "livree",     label: "Livrée",                icone: "✅" }
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    const numUrl = params.get("num");
+    if (numUrl) {
+      document.getElementById("numCommande").value = numUrl;
+      document.getElementById("btnSuivre").click();
+    }
+
+    document.getElementById("btnSuivre").addEventListener("click", () => {
+      const num = document.getElementById("numCommande").value.trim().toUpperCase();
+      const res = document.getElementById("resultatSuivi");
+      if (!num) {
+        res.innerHTML = `<p class="erreur">Entre un numéro de commande.</p>`;
+        return;
+      }
+      const data = localStorage.getItem("jacyyy_commande_" + num);
+      if (!data) {
+        res.innerHTML = `<p class="erreur">Aucune commande trouvée avec ce numéro. Vérifie et réessaie.</p>`;
+        return;
+      }
+      const cmd = JSON.parse(data);
+      const statutActuel = cmd.statut || "recue";
+
+      res.innerHTML = `
+        <div class="suivi-carte">
+          <h2>Commande ${num}</h2>
+          <p class="suivi-client">${cmd.prenom} ${cmd.nom} · ${cmd.tel}</p>
+          <p class="suivi-livraison">📍 ${cmd.quartier}, ${cmd.rue} (${cmd.repere})</p>
+          <p class="suivi-date">📅 ${cmd.date} — ${cmd.creneau}</p>
+          <div class="timeline">
+            ${STATUTS.map(s => `
+              <div class="etape ${STATUTS.findIndex(x => x.cle === statutActuel) >= STATUTS.findIndex(x => x.cle === s.cle) ? 'faite' : ''}">
+                <span class="icone">${s.icone}</span>
+                <span class="label">${s.label}</span>
+              </div>
+            `).join("")}
+          </div>
+          <p class="suivi-total">Total : <strong>${cmd.total.toLocaleString('fr-FR')} FCFA</strong></p>
+        </div>
+      `;
+    });
+  </script>
+</body>
+</html>

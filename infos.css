@@ -1,0 +1,33 @@
+.infos-page {
+  position: relative;
+  z-index: 2;
+  padding: 40px 20px 80px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.infos-page h1 {
+  font-family: var(--police-titre);
+  font-weight: 900;
+  font-size: clamp(32px, 4.5vw, 48px);
+  color: var(--rose-fonce);
+  text-align: center;
+  margin-bottom: 30px;
+}
+.info-bloc {
+  background: var(--rose-pale);
+  border: 2px solid var(--rose-fonce);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+.info-bloc h2 {
+  font-family: var(--police-titre);
+  color: var(--rose-fonce);
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+.info-bloc p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #3D2C2E;
+}

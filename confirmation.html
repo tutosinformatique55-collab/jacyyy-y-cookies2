@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Commande confirmée · Jacyyy.y Cookies</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Pacifico&family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="confirmation.css">
+</head>
+<body>
+
+  <div class="fleurs-deco">
+    <div class="fleur fleur--tl"></div>
+    <div class="fleur fleur--tr"></div>
+    <div class="fleur fleur--bl"></div>
+    <div class="fleur fleur--br"></div>
+  </div>
+
+  <header class="header">
+    <div class="logo">Jacyyy.y<span>Cookies · ESTD 2026</span></div>
+    <nav class="nav">
+      <a href="composer.html">Composer ma box</a>
+      <a href="produits.html">Produits</a>
+      <a href="evenements.html">Événements</a>
+      <a href="infos.html">Infos pratiques</a>
+      <a href="commande.html">Panier <span class="panier">0</span></a>
+    </nav>
+    <button class="burger">☰</button>
+  </header>
+
+  <main class="confirm-page">
+    <div class="confirm-cadre">
+
+      <div class="confirm-icone">✅</div>
+
+      <h1>Commande enregistrée !</h1>
+      <p class="confirm-num">Ton numéro de commande : <a id="lienSuivi" href="suivi.html"><strong id="numCommande">JC-XXXXXX</strong></a></p>
+      <p class="confirm-info">Conserve bien ce numéro pour suivre ta commande.</p>
+
+      <div class="confirm-recap" id="confirmRecap"></div>
+
+      
+
+      
+      <div class="confirm-actions">
+        <a href="#" id="btnWhatsApp1" class="btn-whatsapp" target="_blank">
+          📱 Envoyer sur WhatsApp (+241 06 58 62 173)
+        </a>
+      </div>
+
+      <div class="confirm-liens">
+        <a href="suivi.html" class="btn-suivre">🔎 Suivre ma commande</a>
+        <a href="composer.html" class="btn-retour-box">← Composer une autre box</a>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const num = params.get("num") || "";
+    document.getElementById("numCommande").textContent = num;
+    const lienSuivi = document.getElementById("lienSuivi");
+    if (lienSuivi) lienSuivi.href = "suivi.html?num=" + num;
+
+    const data = JSON.parse(localStorage.getItem("jacyyy_commande_" + num) || "null");
+
+    if (data) {
+      // Récapitulatif
+      document.getElementById("confirmRecap").innerHTML = `
+        <h3>Récapitulatif</h3>
+        <p><strong>${data.prenom} ${data.nom}</strong></p>
+        <p>📞 ${data.tel}</p>
+        <p>📍 ${[data.quartier, data.rue, data.repere ? "(" + data.repere + ")" : ""].filter(Boolean).join(", ")}</p>
+        <p>🚚 ${data.zone === "ntoum" ? "Ntoum" : "Libreville"}</p>
+        <p>📅 ${data.date} — ${data.creneau}</p>
+        <p>💳 ${data.paiement === "airtel" ? "Airtel Money" : "Moov Money (Mobicash)"}</p>
+        ${data.mot ? `<p>💌 Petit mot : "${data.mot}"</p>` : ""}
+        <p class="confirm-total">Total : <strong>${data.total.toLocaleString('fr-FR')} FCFA</strong></p>
+      `;
+
+      // Message WhatsApp pré-rempli
+      const lignes = [
+        `🍪 Nouvelle commande ${num}`,
+        ``,
+        `👤 ${data.prenom} ${data.nom}`,
+        `📞 ${data.tel}`,
+        `📍 ${[data.quartier, data.rue, data.repere ? "(" + data.repere + ")" : ""].filter(Boolean).join(", ")}`,
+        `🚚 ${data.zone === "ntoum" ? "Ntoum" : "Libreville"}`,
+        `📅 ${data.date} — ${data.creneau}`,
+        ``,
+        `📦 Box : ${data.box.length} cookies`,
+        `Total : ${data.total.toLocaleString('fr-FR')} FCFA`,
+        ``,
+        `💳 Paiement : ${data.paiement === "airtel" ? "Airtel Money" : "Moov Money"}`,
+        data.mot ? `💌 Mot : "${data.mot}"` : ""
+      ].join("\n");
+
+      const msg = encodeURIComponent(lignes);
+      const btn = document.getElementById("btnWhatsApp1");
+      if (btn) btn.href = `https://wa.me/241065862173?text=${msg}`;
+      
+      
+    }
+  </script>
+</body>
+</html>

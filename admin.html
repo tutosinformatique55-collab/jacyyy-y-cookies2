@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin · Jacyyy.y Cookies</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Pacifico&family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+  <div class="fleurs-deco">
+    <div class="fleur fleur--tl"></div>
+    <div class="fleur fleur--tr"></div>
+    <div class="fleur fleur--bl"></div>
+    <div class="fleur fleur--br"></div>
+  </div>
+
+  <header class="header">
+    <div class="logo">Jacyyy.y<span>Admin · ESTD 2026</span></div>
+    <nav class="nav">
+      <a href="composer.html">Site</a>
+      <a href="admin.html" style="font-weight:700;color:var(--rose-fonce)">Admin</a>
+    </nav>
+  </header>
+
+  <main class="admin-page">
+    <h1>Espace Admin 🔧</h1>
+
+    <!-- Mot de passe simple -->
+    <div id="adminLogin" class="admin-login">
+      <label>Mot de passe admin</label>
+      <input type="password" id="mdpAdmin" placeholder="Entrez le mot de passe">
+      <button id="btnLogin">Entrer</button>
+      <p class="hint">Mot de passe par défaut : <strong>jacyyy2026</strong> (modifiable dans le code)</p>
+    </div>
+
+    <div id="adminPanel" style="display:none">
+
+      <!-- Commandes du jour -->
+      <section class="admin-section">
+        <h2>📦 Commandes du jour</h2>
+        <div id="listeCommandes"></div>
+      </section>
+
+      <!-- Gestion des parfums -->
+      <section class="admin-section">
+        <h2>🍪 Gestion des parfums</h2>
+        <form id="formParfum">
+          <input type="text" id="nomParfum" placeholder="Nom du parfum" required>
+          <input type="text" id="descParfum" placeholder="Description">
+          <input type="number" id="prixParfum" placeholder="Prix (FCFA)" required>
+          <select id="catParfum">
+            <option value="classique">Classique</option>
+            <option value="chocolat">Chocolaté</option>
+            <option value="fruite">Fruité</option>
+            <option value="gourmand">Gourmand</option>
+          </select>
+          <button type="submit">Ajouter le parfum</button>
+        </form>
+        <div id="listeParfums"></div>
+      </section>
+
+      <!-- Bloquer des dates -->
+      <section class="admin-section">
+        <h2>📅 Bloquer des dates (événements)</h2>
+        <form id="formBloquer">
+          <input type="date" id="dateBloque" required>
+          <button type="submit">Bloquer</button>
+        </form>
+        <div id="listeDatesBloquees"></div>
+      </section>
+
+      <!-- Demandes événements -->
+      <section class="admin-section">
+        <h2>🎉 Demandes d'événements</h2>
+        <div id="listeEvents"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    const MDP = "jacyyy2026";
+
+    document.getElementById("btnLogin").addEventListener("click", () => {
+      if (document.getElementById("mdpAdmin").value === MDP) {
+        document.getElementById("adminLogin").style.display = "none";
+        document.getElementById("adminPanel").style.display = "block";
+        chargerAdmin();
+      } else {
+        alert("Mot de passe incorrect");
+      }
+    });
+
+    function chargerAdmin() {
+      // Commandes
+      const cmds = Object.keys(localStorage).filter(k => k.startsWith("jacyyy_commande_"));
+      const divCmd = document.getElementById("listeCommandes");
+      divCmd.innerHTML = cmds.length ? cmds.map(k => {
+        const c = JSON.parse(localStorage.getItem(k));
+        return `<div class="admin-item">
+          <strong>${c.num}</strong> · ${c.prenom} ${c.nom} · ${c.tel}<br>
+          📍 ${c.quartier}, ${c.rue} (${c.repere})<br>
+          📅 ${c.date} (${c.creneau}) · ${c.total.toLocaleString('fr-FR')} FCFA
+          <div class="statuts">
+            ${["recue","preparation","livraison","livree"].map(s => `
+              <button class="statut-btn ${c.statut===s?'actif':''}" data-num="${c.num}" data-statut="${s}">${s}</button>
+            `).join("")}
+          </div>
+        </div>`;
+      }).join("") : "<p>Aucune commande pour l'instant.</p>";
+
+      divCmd.querySelectorAll(".statut-btn").forEach(b => {
+        b.addEventListener("click", () => {
+          const c = JSON.parse(localStorage.getItem("jacyyy_commande_" + b.dataset.num));
+          c.statut = b.dataset.statut;
+          localStorage.setItem("jacyyy_commande_" + b.dataset.num, JSON.stringify(c));
+          chargerAdmin();
+        });
+      });
+
+      // Dates bloquées
+      const dates = JSON.parse(localStorage.getItem("jacyyy_dates_bloquees") || "[]");
+      document.getElementById("listeDatesBloquees").innerHTML = dates.length
+        ? dates.map(d => `<span class="date-tag">${d} <button onclick="supprimerDate('${d}')">✕</button></span>`).join("")
+        : "<p>Aucune date bloquée.</p>";
+
+      // Parfums
+      const parfums = JSON.parse(localStorage.getItem("jacyyy_parfums_admin") || "[]");
+      document.getElementById("listeParfums").innerHTML = parfums.length
+        ? parfums.map(p => `<div class="admin-item"><strong>${p.nom}</strong> · ${p.prix} FCFA · ${p.cat}</div>`).join("")
+        : "<p>Aucun parfum ajouté.</p>";
+    }
+
+    window.supprimerDate = (d) => {
+      let dates = JSON.parse(localStorage.getItem("jacyyy_dates_bloquees") || "[]");
+      dates = dates.filter(x => x !== d);
+      localStorage.setItem("jacyyy_dates_bloquees", JSON.stringify(dates));
+      chargerAdmin();
+    };
+
+    document.getElementById("formBloquer").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const d = document.getElementById("dateBloque").value;
+      let dates = JSON.parse(localStorage.getItem("jacyyy_dates_bloquees") || "[]");
+      if (!dates.includes(d)) dates.push(d);
+      localStorage.setItem("jacyyy_dates_bloquees", JSON.stringify(dates));
+      chargerAdmin();
+    });
+
+    document.getElementById("formParfum").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const parfums = JSON.parse(localStorage.getItem("jacyyy_parfums_admin") || "[]");
+      parfums.push({
+        nom: nomParfum.value,
+        desc: descParfum.value,
+        prix: parseInt(prixParfum.value),
+        cat: catParfum.value
+      });
+      localStorage.setItem("jacyyy_parfums_admin", JSON.stringify(parfums));
+      document.getElementById("formParfum").reset();
+      chargerAdmin();
+    });
+  </script>
+</body>
+</html>

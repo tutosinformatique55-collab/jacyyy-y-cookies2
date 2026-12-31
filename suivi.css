@@ -1,0 +1,88 @@
+.suivi-page {
+  position: relative;
+  z-index: 2;
+  padding: 40px 20px 80px;
+  max-width: 700px;
+  margin: 0 auto;
+  text-align: center;
+}
+.suivi-page h1 {
+  font-family: var(--police-titre);
+  font-weight: 900;
+  font-size: clamp(30px, 4vw, 44px);
+  color: var(--rose-fonce);
+}
+.suivi-page .sous-titre {
+  color: #7a5a5e;
+  margin: 8px 0 24px;
+}
+.suivi-form {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 30px;
+}
+.suivi-form input {
+  padding: 14px 18px;
+  border: 2px solid var(--rose-fonce);
+  border-radius: 999px;
+  font-size: 15px;
+  width: 240px;
+  text-transform: uppercase;
+}
+.suivi-form button {
+  background: var(--rose-fonce);
+  color: #fff;
+  border: none;
+  padding: 14px 26px;
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.resultat-suivi .erreur {
+  color: #b02a3a;
+  font-weight: 600;
+}
+.suivi-carte {
+  background: var(--rose-pale);
+  border: 2px solid var(--rose-fonce);
+  border-radius: 22px;
+  padding: 26px;
+  text-align: left;
+}
+.suivi-carte h2 {
+  font-family: var(--police-titre);
+  color: var(--rose-fonce);
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+.suivi-client, .suivi-livraison, .suivi-date {
+  font-size: 13px;
+  color: #5a4b4f;
+  margin: 4px 0;
+}
+.timeline {
+  display: flex;
+  justify-content: space-between;
+  margin: 24px 0;
+  gap: 8px;
+}
+.etape {
+  flex: 1;
+  text-align: center;
+  font-size: 11px;
+  color: #bba;
+  opacity: .5;
+}
+.etape.faite { color: var(--rose-fonce); opacity: 1; }
+.etape .icone {
+  display: block;
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+.suivi-total {
+  font-size: 15px;
+  color: var(--rose-fonce);
+  text-align: right;
+  margin-top: 16px;
+}

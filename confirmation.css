@@ -1,0 +1,113 @@
+.confirm-page {
+  position: relative;
+  z-index: 2;
+  padding: 40px 20px 80px;
+  display: flex;
+  justify-content: center;
+}
+.confirm-cadre {
+  background: var(--rose-pale);
+  border: 3px solid var(--rose-fonce);
+  border-radius: 26px;
+  padding: 40px 32px;
+  max-width: 600px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(139,41,66,.12);
+}
+.confirm-icone {
+  font-size: 60px;
+  margin-bottom: 10px;
+}
+.confirm-cadre h1 {
+  font-family: var(--police-titre);
+  font-weight: 900;
+  font-size: clamp(28px, 4vw, 40px);
+  color: var(--rose-fonce);
+}
+.confirm-num {
+  margin: 14px 0 4px;
+  font-size: 17px;
+}
+.confirm-num strong {
+  background: var(--jaune-doux);
+  padding: 4px 12px;
+  border-radius: 8px;
+  color: var(--rose-fonce);
+  letter-spacing: 1px;
+}
+.confirm-info {
+  font-size: 13px;
+  color: #7a5a5e;
+  margin-bottom: 20px;
+}
+.confirm-recap {
+  background: #fff;
+  border: 1.5px solid #f0d6da;
+  border-radius: 16px;
+  padding: 18px 20px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 22px;
+}
+.confirm-recap h3 {
+  font-family: var(--police-titre);
+  color: var(--rose-fonce);
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+.confirm-total {
+  font-size: 16px;
+  color: var(--rose-fonce);
+  margin-top: 10px;
+  border-top: 1px dashed #f0d6da;
+  padding-top: 10px;
+}
+.confirm-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.btn-whatsapp {
+  display: block;
+  background: #25D366;
+  color: #fff;
+  text-decoration: none;
+  padding: 14px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.btn-whatsapp2 {
+  background: #1EBE5D;
+}
+.btn-whatsapp:hover { opacity: .92; }
+.confirm-liens {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.btn-suivre {
+  flex: 1;
+  background: var(--rose-fonce);
+  color: #fff;
+  text-decoration: none;
+  padding: 13px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 13px;
+}
+.btn-retour-box {
+  flex: 1;
+  background: #fff;
+  color: var(--rose-fonce);
+  border: 1.5px solid var(--rose-fonce);
+  text-decoration: none;
+  padding: 13px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 13px;
+}

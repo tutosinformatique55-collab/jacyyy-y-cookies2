@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parfum · Jacyyy.y Cookies</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Pacifico&family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="parfum.css">
+</head>
+<body class="parfum-body">
+
+  <a href="composer.html" class="btn-retour">← Retour à ma box</a>
+
+  <div class="fleurs-coins" aria-hidden="true">
+    <div class="fleur-coin fleur-coin--tl"></div>
+    <div class="fleur-coin fleur-coin--tr"></div>
+    <div class="fleur-coin fleur-coin--bl"></div>
+    <div class="fleur-coin fleur-coin--br"></div>
+  </div>
+
+  <main class="parfum-ecran" id="parfumEcran">
+    <h1 class="parfum-nom" id="parfumNom">Chocolat blanc</h1>
+
+    <div class="parfum-visuel">
+      <div class="parfum-fleur"></div>
+      <img id="parfumImg" class="parfum-cookie" src="" alt="">
+    </div>
+
+    <p class="parfum-desc" id="parfumDesc">Chocolat blanc, framboises</p>
+    <p class="parfum-prix" id="parfumPrix">2 000 FCFA</p>
+
+    <button class="btn-primary" id="btnAjouterParfum">Ajouter à ma box 🍪</button>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const id = parseInt(params.get("id") || "5");
+
+    const PARFUMS = [
+      { id: 1, nom: "Classique", desc: "Vanille, pépites fondantes", prix: 1500, type: "classique", img: "https://pngimg.com/uploads/cookie/cookie_PNG13656.png" },
+      { id: 2, nom: "Chocolat au lait", desc: "Grosses pépites fondantes", prix: 1500, type: "chocolat", img: "https://pngimg.com/uploads/cookie/cookie_PNG13657.png" },
+      { id: 3, nom: "Bissap", desc: "Hibiscus, note acidulée", prix: 2000, type: "bissap", img: "https://pngimg.com/uploads/cookie/cookie_PNG13658.png" },
+      { id: 4, nom: "Caramel beurre salé", desc: "Caramel fondant, fleur de sel", prix: 2000, type: "caramel", img: "https://pngimg.com/uploads/cookie/cookie_PNG13659.png" },
+      { id: 5, nom: "Chocolat blanc", desc: "Chocolat blanc, framboises", prix: 2000, type: "chocolatBlanc", img: "https://pngimg.com/uploads/cookie/cookie_PNG13660.png" },
+      { id: 6, nom: "Noix de coco", desc: "Coco râpée, moelleux", prix: 1500, type: "coco", img: "https://pngimg.com/uploads/cookie/cookie_PNG13661.png" },
+      { id: 7, nom: "Fruits rouges", desc: "Framboise, fraise", prix: 2000, type: "fruits", img: "https://pngimg.com/uploads/cookie/cookie_PNG13662.png" },
+      { id: 8, nom: "Trois chocolats", desc: "Noir, lait, blanc", prix: 2000, type: "trois", img: "https://pngimg.com/uploads/cookie/cookie_PNG13663.png" },
+      { id: 9, nom: "Tout chocolat", desc: "Cacao intense", prix: 1500, type: "tout", img: "https://pngimg.com/uploads/cookie/cookie_PNG13664.png" }
+    ];
+
+    const p = PARFUMS.find(x => x.id === id) || PARFUMS[4];
+
+    document.getElementById("parfumNom").textContent = p.nom;
+    document.getElementById("parfumDesc").textContent = p.desc;
+    document.getElementById("parfumPrix").textContent = p.prix.toLocaleString("fr-FR") + " FCFA";
+    document.getElementById("parfumImg").src = p.img;
+
+    if (p.type === "caramel") {
+      document.body.classList.add("parfum-body--bordeaux");
+    }
+
+    document.getElementById("btnAjouterParfum").addEventListener("click", () => {
+      const deja = JSON.parse(localStorage.getItem("jacyyy_box") || "[]");
+      deja.push(p.id);
+      localStorage.setItem("jacyyy_box", JSON.stringify(deja));
+      window.location.href = "composer.html";
+    });
+  </script>
+</body>
+</html>

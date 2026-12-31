@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Votre box est prête · Jacyyy.y Cookies</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Pacifico&family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="box-finale.css">
+</head>
+<body>
+
+  <div class="fleurs-deco">
+    <div class="fleur fleur--tl"></div>
+    <div class="fleur fleur--tr"></div>
+    <div class="fleur fleur--bl"></div>
+    <div class="fleur fleur--br"></div>
+  </div>
+
+  <header class="header">
+    <div class="logo">Jacyyy.y<span>Cookies · ESTD 2026</span></div>
+    <nav class="nav">
+      <a href="composer.html">Composer ma box</a>
+      <a href="produits.html">Produits</a>
+      <a href="evenements.html">Événements</a>
+      <a href="infos.html">Infos pratiques</a><a href="suivi.html">Suivi</a>
+      <a href="commande.html">Panier <span class="panier">0</span></a>
+    </nav>
+    <button class="burger">☰</button>
+  </header>
+
+  <section class="final-section">
+    <div class="final-cadre">
+
+      <div class="boite-cadeau">
+        <div class="boite-ruban-h"></div>
+        <div class="boite-ruban-v"></div>
+        <div class="boite-noeud">
+          <div class="noeud-boucle noeud-gauche"></div>
+          <div class="noeud-boucle noeud-droite"></div>
+          <div class="noeud-centre"></div>
+          <div class="noeud-queue noeud-queue-g"></div>
+          <div class="noeud-queue noeud-queue-d"></div>
+        </div>
+      </div>
+
+      <h3 class="final-titre">Votre box est prête</h3>
+      <p class="final-aide">Touchez un cookie dans la box pour le retirer.</p>
+
+      <button class="btn-panier-final" id="btnPanierFinal">
+        Ajouter au panier, <span id="prixFinal">10 500 FCFA</span>
+      </button>
+
+      <div class="final-liens">
+        <button id="btnSurprendre">Surprenez-moi</button>
+        <button id="btnViderFinal">Vider la box</button>
+      </div>
+
+    </div>
+  </section>
+
+  <script>
+    // Récupère le prix total depuis la page Composer
+    const total = localStorage.getItem("jacyyy_total");
+    if (total) {
+      document.getElementById("prixFinal").textContent =
+        Number(total).toLocaleString("fr-FR") + " FCFA";
+    }
+    document.getElementById("btnSurprendre").addEventListener("click", () => {
+      window.location.href = "commande.html";
+    });
+    document.getElementById("btnViderFinal").addEventListener("click", () => {
+      localStorage.removeItem("jacyyy_total");
+      window.location.href = "commande.html";
+    });
+  </script>
+</body>
+</html>
+
+<script>
+  // Sauvegarder la box et rediriger vers la page commande
+  document.getElementById("btnPanierFinal")?.addEventListener("click", () => {
+    const boxIds = JSON.parse(localStorage.getItem("jacyyy_box_final") || "[]");
+    const total = localStorage.getItem("jacyyy_total") || "0";
+    // Si la box n'est pas déjà enregistrée, on garde quand même le total
+    if (!boxIds.length) {
+      // fallback : récupérer depuis la dernière box composée
+      const fallbackBox = JSON.parse(localStorage.getItem("jacyyy_box") || "[]");
+      localStorage.setItem("jacyyy_box_final", JSON.stringify(fallbackBox));
+    }
+    localStorage.setItem("jacyyy_total", total);
+    window.location.href = "commande.html";
+  });
+
+  // Bouton Surprenez-moi → retour à la composition
+  document.getElementById("btnSurprendre")?.addEventListener("click", () => {
+    window.location.href = "composer.html";
+  });
+
+  // Bouton Vider la box → retour à la composition, box vidée
+  document.getElementById("btnViderFinal")?.addEventListener("click", () => {
+    localStorage.removeItem("jacyyy_box");
+    localStorage.removeItem("jacyyy_box_final");
+    localStorage.removeItem("jacyyy_total");
+    window.location.href = "composer.html";
+  });
+</script>

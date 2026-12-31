@@ -1,0 +1,135 @@
+/* ====== PAGE COMMANDE ====== */
+.commande-page {
+  position: relative;
+  z-index: 2;
+  padding: 40px 20px 80px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.commande-titre {
+  font-family: var(--police-titre);
+  font-weight: 900;
+  font-size: clamp(30px, 4vw, 46px);
+  color: var(--rose-fonce);
+  text-align: center;
+}
+.commande-sous-titre {
+  text-align: center;
+  color: #7a5a5e;
+  margin: 8px 0 30px;
+  font-size: 15px;
+}
+.commande-grille {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 30px;
+  align-items: start;
+}
+.recap-panel, .form-panel {
+  background: var(--rose-pale);
+  border: 2px solid var(--rose-fonce);
+  border-radius: 22px;
+  padding: 26px;
+}
+.recap-panel h2, .form-panel h2 {
+  font-family: var(--police-titre);
+  color: var(--rose-fonce);
+  font-size: 22px;
+  margin-bottom: 16px;
+}
+.recap-cookie {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  padding: 8px 0;
+  border-bottom: 1px dashed #f0d6da;
+}
+.recap-ligne {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  margin-top: 12px;
+}
+.recap-total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 18px;
+  font-family: var(--police-titre);
+  color: var(--rose-fonce);
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 2px solid var(--rose-fonce);
+}
+.info-delai {
+  background: var(--jaune-doux);
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 12px;
+  margin-top: 18px;
+  color: #5a4b22;
+}
+.recap-vide a { color: var(--rose-fonce); font-weight: 700; }
+
+/* Formulaire */
+.form-panel label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 14px;
+  margin-bottom: 6px;
+  color: var(--texte);
+}
+.form-panel input[type="text"],
+.form-panel input[type="tel"],
+.form-panel input[type="date"],
+.form-panel select,
+.form-panel textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid #f0d6da;
+  border-radius: 12px;
+  font-family: var(--police-texte);
+  font-size: 14px;
+  background: #fff;
+}
+.zones, .paiement-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.zone-option, .paiement-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: #fff;
+  border: 1.5px solid #f0d6da;
+  border-radius: 12px;
+  padding: 12px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.zone-option input, .paiement-option input { margin-top: 3px; }
+.paiement-info {
+  font-size: 12px;
+  color: #7a5a5e;
+  margin-bottom: 10px;
+}
+.btn-valider {
+  width: 100%;
+  margin-top: 26px;
+  background: var(--rose-fonce);
+  color: #fff;
+  border: none;
+  padding: 16px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-valider:hover { opacity: .92; }
+
+@media (max-width: 900px) {
+  .commande-grille { grid-template-columns: 1fr; }
+  .zones, .paiement-options { grid-template-columns: 1fr; }
+}

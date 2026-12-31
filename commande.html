@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ma commande · Jacyyy.y Cookies</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Pacifico&family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="commande.css">
+</head>
+<body>
+
+  <div class="fleurs-deco">
+    <div class="fleur fleur--tl"></div>
+    <div class="fleur fleur--tr"></div>
+    <div class="fleur fleur--bl"></div>
+    <div class="fleur fleur--br"></div>
+  </div>
+
+  <header class="header">
+    <div class="logo">Jacyyy.y<span>Cookies · ESTD 2026</span></div>
+    <nav class="nav">
+      <a href="composer.html">Composer ma box</a>
+      <a href="produits.html">Produits</a>
+      <a href="evenements.html">Événements</a>
+      <a href="infos.html">Infos pratiques</a><a href="suivi.html">Suivi</a>
+      <a href="#">Panier <span class="panier" id="panierCount">1</span></a>
+    </nav>
+    <button class="burger">☰</button>
+  </header>
+
+  <main class="commande-page">
+
+    <h1 class="commande-titre">Finaliser ma commande</h1>
+    <p class="commande-sous-titre">Vérifiez votre box puis remplissez vos informations de livraison.</p>
+
+    <div class="commande-grille">
+
+      <!-- Colonne gauche : Récapitulatif -->
+      <section class="recap-panel">
+        <h2>📦 Ma box</h2>
+        <div id="recapBox"></div>
+
+        <div class="recap-ligne">
+          <span>Sous-total box</span>
+          <strong id="sousTotal">0 FCFA</strong>
+        </div>
+        <div class="recap-ligne">
+          <span>Livraison</span>
+          <strong id="fraisLivraison">—</strong>
+        </div>
+        <div class="recap-total">
+          <span>Total à payer</span>
+          <strong id="totalFinal">0 FCFA</strong>
+        </div>
+
+        <div class="info-delai">
+          ⏰ Commande à faire <strong>2 jours à l'avance</strong>.<br>
+          Le jour même est possible uniquement si les produits sont disponibles.
+        </div>
+      </section>
+
+      <!-- Colonne droite : Formulaire -->
+      <section class="form-panel">
+        <h2>🚚 Livraison</h2>
+
+        <form id="formCommande">
+          <label>Prénom *</label>
+          <input type="text" id="prenom" required placeholder="Ex: Marie">
+
+          <label>Nom *</label>
+          <input type="text" id="nom" required placeholder="Ex: Mbadinga">
+
+          <label>Téléphone / WhatsApp *</label>
+          <input type="tel" id="tel" required placeholder="Ex: +241 06 00 00 00">
+
+          <label>Zone de livraison *</label>
+          <div class="zones">
+            <label class="zone-option">
+              <input type="radio" name="zone" value="libreville" checked>
+              <span>Libreville — <strong>3 000 FCFA</strong></span>
+            </label>
+            <label class="zone-option">
+              <input type="radio" name="zone" value="ntoum">
+              <span>Ntoum — <strong>5 000 FCFA</strong></span>
+            </label>
+          </div>
+
+          <label>Quartier *</label>
+          <input type="text" id="quartier" required placeholder="Ex: Akanda">
+
+          <label>Rue</label>
+          <input type="text" id="rue" placeholder="Ex: Rue des Écoles (optionnel)">
+
+          <label>Point de repère</label>
+          <input type="text" id="repere" placeholder="Ex: Près de la pharmacie (optionnel)">
+
+          <label>Date de livraison souhaitée *</label>
+          <input type="date" id="dateLivraison" required>
+
+          <label>Créneau horaire *</label>
+          <select id="creneau" required>
+            <option value="">Choisir…</option>
+            <option value="matin">Matin (8h – 12h)</option>
+            <option value="apresmidi">Après-midi (12h – 17h)</option>
+            <option value="soir">Soir (17h – 20h)</option>
+          </select>
+
+          <label>Petit mot offert dans la box (optionnel)</label>
+          <textarea id="petitMot" rows="2" placeholder="Ex: Joyeux anniversaire !"></textarea>
+
+          <h2 style="margin-top:30px;">💳 Paiement</h2>
+          <p class="paiement-info">Pas de paiement à la livraison. Payez via Airtel Money ou Moov Money.</p>
+
+          <div class="paiement-options">
+            <label class="paiement-option">
+              <input type="radio" name="paiement" value="airtel" checked>
+              <span>
+                <strong>Airtel Money</strong><br>
+                <small>Envoyez le montant au <strong id="numAirtel">+241 XX XX XX XX</strong></small>
+              </span>
+            </label>
+            <label class="paiement-option">
+              <input type="radio" name="paiement" value="moov">
+              <span>
+                <strong>Moov Money (Mobicash)</strong><br>
+                <small>Envoyez le montant au <strong id="numMoov">+241 XX XX XX XX</strong></small>
+              </span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn-valider">Valider ma commande ✅</button>
+        </form>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    // Récupère la box et le total depuis localStorage
+    const boxIds = JSON.parse(localStorage.getItem("jacyyy_box_final") || "[]");
+    const totalBox = parseInt(localStorage.getItem("jacyyy_total") || "0");
+
+    const PARFUMS = {
+      1: { nom: "Classique", prix: 1500 },
+      2: { nom: "Chocolat au lait", prix: 1500 },
+      3: { nom: "Bissap", prix: 2000 },
+      4: { nom: "Caramel beurre salé", prix: 2000 },
+      5: { nom: "Chocolat blanc", prix: 2000 },
+      6: { nom: "Noix de coco", prix: 1500 },
+      7: { nom: "Fruits rouges", prix: 2000 },
+      8: { nom: "Trois chocolats", prix: 2000 },
+      9: { nom: "Tout chocolat", prix: 1500 }
+    };
+
+    // Récap box
+    const recapBox = document.getElementById("recapBox");
+    const counts = {};
+    boxIds.forEach(id => counts[id] = (counts[id] || 0) + 1);
+    recapBox.innerHTML = Object.entries(counts).map(([id, qty]) => {
+      const p = PARFUMS[id];
+      return `<div class="recap-cookie"><span>${qty} × ${p.nom}</span><span>${(qty*p.prix).toLocaleString('fr-FR')} FCFA</span></div>`;
+    }).join("") || `<p class="recap-vide">Aucune box — <a href="composer.html">composer ma box</a></p>`;
+
+    document.getElementById("sousTotal").textContent = totalBox.toLocaleString('fr-FR') + " FCFA";
+
+    // Frais de livraison dynamiques
+    let frais = 3000;
+    const zones = document.querySelectorAll('input[name="zone"]');
+    zones.forEach(z => z.addEventListener("change", () => {
+      frais = document.querySelector('input[name="zone"]:checked').value === "ntoum" ? 5000 : 3000;
+      majTotal();
+    }));
+
+    function majTotal() {
+      document.getElementById("fraisLivraison").textContent = frais.toLocaleString('fr-FR') + " FCFA";
+      document.getElementById("totalFinal").textContent = (totalBox + frais).toLocaleString('fr-FR') + " FCFA";
+    }
+    majTotal();
+
+    // Date minimum = aujourd'hui
+    const dateInput = document.getElementById("dateLivraison");
+    const today = new Date().toISOString().split("T")[0];
+    dateInput.min = today;
+
+    // Soumission
+    document.getElementById("formCommande").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const numCommande = "JC-" + Date.now().toString().slice(-6);
+
+      const data = {
+        num: numCommande,
+        prenom: prenom.value,
+        nom: nom.value,
+        tel: tel.value,
+        zone: document.querySelector('input[name="zone"]:checked').value,
+        quartier: quartier.value,
+        rue: rue.value,
+        repere: repere.value,
+        date: dateLivraison.value,
+        creneau: creneau.value,
+        mot: petitMot.value,
+        paiement: document.querySelector('input[name="paiement"]:checked').value,
+        box: boxIds,
+        total: totalBox + frais
+      };
+      localStorage.setItem("jacyyy_commande_" + numCommande, JSON.stringify(data));
+
+      // Message WhatsApp pré-rempli
+      const lignes = [
+        `🍪 Nouvelle commande ${numCommande}`,
+        ``,
+        `👤 ${data.prenom} ${data.nom}`,
+        `📞 ${data.tel}`,
+        `📍 ${data.quartier}, ${data.rue} (${data.repere})`,
+        `🚚 ${data.zone === "ntoum" ? "Ntoum" : "Libreville"}`,
+        `📅 ${data.date} — ${data.creneau}`,
+        ``,
+        `📦 Box : ${boxIds.length} cookies`,
+        `Total : ${data.total.toLocaleString('fr-FR')} FCFA`,
+        ``,
+        `💳 Paiement : ${data.paiement === "airtel" ? "Airtel Money" : "Moov Money"}`,
+        data.mot ? `💌 Mot : "${data.mot}"` : ""
+      ].join("\n");
+
+      const msg = encodeURIComponent(lignes);
+      window.location.href = `https://wa.me/241065862173?text=${msg}`;
+    });
+  </script>
+
+  <script>
+    // Soumission : enregistrer la commande + rediriger vers la confirmation
+    document.getElementById("formCommande").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const numCommande = "JC-" + Date.now().toString().slice(-6);
+
+      const data = {
+        num: numCommande,
+        prenom: prenom.value,
+        nom: nom.value,
+        tel: tel.value,
+        zone: document.querySelector('input[name="zone"]:checked').value,
+        quartier: quartier.value,
+        rue: rue.value,
+        repere: repere.value,
+        date: dateLivraison.value,
+        creneau: creneau.value,
+        mot: petitMot.value,
+        paiement: document.querySelector('input[name="paiement"]:checked').value,
+        box: boxIds,
+        total: totalBox + frais,
+        statut: "recue"
+      };
+
+      localStorage.setItem("jacyyy_commande_" + numCommande, JSON.stringify(data));
+      window.location.href = "confirmation.html?num=" + numCommande;
+    });
+  </script>
+
+</body>
+</html>
+
+
