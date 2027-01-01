@@ -17,6 +17,7 @@
     <div class="fleur fleur--br"></div>
   </div>
 
+  <!-- HERO (logo + Poursuivre) -->
   <main class="accueil-hero">
     <div class="accueil-cadre">
       <h1 class="accueil-logo">Jacyyy.y</h1>
@@ -24,38 +25,38 @@
       <p class="accueil-tagline">Des cookies faits main, à composer selon vos envies.</p>
       <a href="produits.html" class="btn-poursuivre">Poursuivre →</a>
     </div>
-  
-  <!-- Avis clients -->
-  <section class="avis-section">
-    <h2>Ce que disent nos clientes 💕</h2>
-    <div id="avisPublics" class="avis-grille"></div>
-    <div style="text-align:center; margin-top:20px;">
-      <a href="avis.html" class="btn-composer">Laisser un avis</a>
-    </div>
-  </section>
-
   </main>
 
-<footer style="text-align:center; padding:10px;"><a href="gestion-jcy-9x7k.html" style="display:inline-block; margin-top:10px; font-size:11px; color:#C48B8B; text-decoration:none; opacity:0.7;">Admin</a></footer>
+  <!-- AVIS CLIENTS -->
+  <section class="avis-section">
+    <h2>Ce que disent nos clientes 💕</h2>
+    <div id="avisListe" class="avis-grille"></div>
+    <a href="avis.html" class="btn-laisser-avis">Laisser un avis</a>
+  </section>
 
-  <script>
-    function afficherAvisPublics() {
-      const avis = JSON.parse(localStorage.getItem("jacyyy_avis") || "[]");
-      const valides = avis.filter(a => a.statut === "valide");
-      const container = document.getElementById("avisPublics");
-      if (!container) return;
-      container.innerHTML = valides.length
-        ? valides.map(a => `
-            <div class="avis-carte">
-              ${a.photo ? `<img src="${a.photo}" alt="Photo de ${a.prenom}" class="avis-photo">` : ""}
-              <p class="avis-texte">« ${a.texte} »</p>
-              <p class="avis-auteur">— ${a.prenom}</p>
-            </div>
-          `).join("")
-        : "<p>Aucun avis pour l'instant.</p>";
-    }
-    afficherAvisPublics();
-  </script>
+  <footer style="text-align:center; padding:10px;">
+    <a href="gestion-jcy-9x7k.html" style="font-size:11px; color:#C48B8B; text-decoration:none; opacity:0.7;">Admin</a>
+  </footer>
+
+
+<script>
+  // Affichage des avis depuis localStorage
+  const avis = JSON.parse(localStorage.getItem("jacyyy_avis") || "[]").filter(a => a.approuve);
+  const container = document.getElementById("avisListe");
+  if (avis.length === 0) {
+    container.innerHTML = "<p style='font-size:14px;color:#7a5a5e;'>Aucun avis pour l'instant.</p>";
+  } else {
+    container.innerHTML = avis.map(a => `
+      <div class="avis-carte">
+        ${a.photo ? `<img src="${a.photo}" alt="">` : ""}
+        <div class="etoiles">${"⭐".repeat(a.note)}</div>
+        <div class="nom">${a.nom}</div>
+        <div class="texte">${a.texte}</div>
+        <div class="date">${a.date}</div>
+      </div>
+    `).join("");
+  }
+</script>
 
 </body>
 </html>
