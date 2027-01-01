@@ -24,6 +24,7 @@
       <a href="produits.html">Produits</a>
       <a href="evenements.html">Événements</a>
       <a href="infos.html">Infos pratiques</a>
+      <a href="suivi.html">Suivi</a>
       <a href="commande.html">Panier <span class="panier">0</span></a>
     </nav>
     <button class="burger">☰</button>
@@ -49,69 +50,71 @@
       { cle: "livree",     label: "Livrée",                icone: "✅" }
     ];
 
-    const params = new URLSearchParams(window.location.search);
-    const numUrl = params.get("num");
-    if (numUrl) {
-      document.getElementById("numCommande").value = numUrl;
-      document.getElementById("btnSuivre").click();
+    function afficherCommande(cmd, num) {
+      const statutActuel = cmd.statut || "recue";
+      const idxActuel = STATUTS.findIndex(x => x.cle === statutActuel);
+
+      const timelineHTML = STATUTS.map((s, idx) => {
+        const faite = idx <= idxActuel;
+        return `
+          <div class="etape ${faite ? 'faite' : ''}">
+            <span class="icone">${s.icone}</span>
+            <span class="label">${s.label}</span>
+          </div>`;
+      }).join("");
+
+      document.getElementById("resultatSuivi").innerHTML = `
+        <div class="suivi-carte">
+          <h2>Commande ${num}</h2>
+          <p class="suivi-client">${cmd.prenom} ${cmd.nom} · ${cmd.tel}</p>
+          <p class="suivi-livraison">📍 ${[cmd.quartier, cmd.rue, cmd.repere ? "(" + cmd.repere + ")" : ""].filter(Boolean).join(", ")}</p>
+          <p class="suivi-date">📅 ${cmd.date} — ${cmd.creneau}</p>
+          <div class="timeline">${timelineHTML}</div>
+          <p class="suivi-total">Total : <strong>${Number(cmd.total).toLocaleString('fr-FR')} FCFA</strong></p>
+        </div>
+      `;
     }
 
-    document.getElementById("btnSuivre").addEventListener("click", async () => {
+    function chercherCommande() {
       const num = document.getElementById("numCommande").value.trim().toUpperCase();
       const res = document.getElementById("resultatSuivi");
+
       if (!num) {
         res.innerHTML = `<p class="erreur">Entre un numéro de commande.</p>`;
         return;
       }
-      const data = await getCommande(num);
-      if (!data) {
-        res.innerHTML = `<p class="erreur">Aucune commande trouvée avec ce numéro. Vérifie et réessaie.</p>`;
+
+      // 1) Chercher dans localStorage
+      const data = localStorage.getItem("jacyyy_commande_" + num);
+      if (data) {
+        afficherCommande(JSON.parse(data), num);
         return;
       }
-      const cmd = data;
-      const statutActuel = cmd.statut || "recue";
 
-      res.innerHTML = `
-        <div class="suivi-carte">
-          <h2>Commande ${num}</h2>
-          <p class="suivi-client">${cmd.prenom} ${cmd.nom} · ${cmd.tel}</p>
-          <p class="suivi-livraison">📍 ${cmd.quartier}, ${cmd.rue} (${cmd.repere})</p>
-          <p class="suivi-date">📅 ${cmd.date} — ${cmd.creneau}</p>
-          <div class="timeline">
-            ${STATUTS.map(s => {
-              const idxActuel = STATUTS.findIndex(x => x.cle === statutActuel);
-              const idxEtape = STATUTS.findIndex(x => x.cle === s.cle);
-              const faite = idxEtape <= idxActuel;
-              return `
-              <div class="etape ${faite ? 'faite' : ''}">
-                <span class="icone">${s.icone}</span>
-                <span class="label">${s.label}</span>
-              </div>`;
-            }).join("")}
-          </div>
-          <p class="suivi-total">Total : <strong>${cmd.total.toLocaleString('fr-FR')} FCFA</strong></p>
-        </div>
-      `;
+      // 2) Chercher dans tous les keys (fallback)
+      const keys = Object.keys(localStorage).filter(k => k.startsWith("jacyyy_commande_"));
+      const found = keys.find(k => k.toUpperCase().includes(num));
+      if (found) {
+        afficherCommande(JSON.parse(localStorage.getItem(found)), num);
+        return;
+      }
+
+      // 3) Rien trouvé
+      res.innerHTML = `<p class="erreur">Aucune commande trouvée avec ce numéro. Vérifie et réessaie.</p>`;
+    }
+
+    document.getElementById("btnSuivre").addEventListener("click", chercherCommande);
+    document.getElementById("numCommande").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") chercherCommande();
     });
+
+    // Pré-remplissage si ?num=... dans l'URL
+    const params = new URLSearchParams(window.location.search);
+    const numUrl = params.get("num");
+    if (numUrl) {
+      document.getElementById("numCommande").value = numUrl;
+      chercherCommande();
+    }
   </script>
-
-<script>
-  // Met à jour le compteur panier dans le header
-  function majCompteurPanier() {
-    const box = JSON.parse(localStorage.getItem("jacyyy_box") || "[]");
-    const n = box.length;
-    document.querySelectorAll(".panier").forEach(el => {
-      el.textContent = n;
-    });
-  }
-  majCompteurPanier();
-  window.addEventListener("storage", majCompteurPanier);
-</script>
-
-
-  <script type="module">
-    import { getCommande } from "./firebase.js";
-  </script>
-
 </body>
 </html>
