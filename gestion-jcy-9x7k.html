@@ -354,12 +354,7 @@
     });
 
     // Appel dans chargerAdmin
-    const _chargerAdmin = chargerAdmin;
-    chargerAdmin = function() {
-      _chargerAdmin();
-      afficherParfums();
-    };
-
+    
   
     // ---------- STOCK DU JOUR ----------
     function getStock() {
@@ -405,12 +400,7 @@
       }
     };
 
-    const _chargerAdmin = chargerAdmin;
-    chargerAdmin = function() {
-      _chargerAdmin();
-      afficherStock();
-    };
-
+    
   
     // ---------- AVIS ----------
     function getAvis() {
@@ -463,12 +453,7 @@
       afficherAvisAdmin();
     };
 
-    const _chargerAdmin = chargerAdmin;
-    chargerAdmin = function() {
-      _chargerAdmin();
-      afficherAvisAdmin();
-    };
-
+    
   
     // ---- LOGIN ADMIN ----
     
