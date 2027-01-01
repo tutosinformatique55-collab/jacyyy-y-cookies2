@@ -110,6 +110,19 @@
 
         <div id="gestionParfums"></div>
       </section>
+    
+      <!-- Stock du jour -->
+      <section class="admin-section">
+        <h2>📦 Stock du jour</h2>
+        <p style="font-size:12px;color:#7a5a5e;margin-bottom:10px;">Définissez le nombre de cookies disponibles aujourd'hui. À 0, le parfum passe en "Épuisé" automatiquement.</p>
+        <div id="stockJour"></div>
+      </section>
+    
+      <!-- Avis clients -->
+      <section class="admin-section">
+        <h2>🌟 Avis clients à valider</h2>
+        <div id="gestionAvis"></div>
+      </section>
     <!-- LISTE VENTES -->
       <section class="admin-section">
         <h2>📋 Dernières ventes</h2>
@@ -351,6 +364,115 @@
     chargerAdmin = function() {
       _chargerAdmin();
       afficherParfums();
+    };
+
+  
+    // ---------- STOCK DU JOUR ----------
+    function getStock() {
+      return JSON.parse(localStorage.getItem("jacyyy_stock_jour") || "{}");
+    }
+    function saveStock(stock) {
+      localStorage.setItem("jacyyy_stock_jour", JSON.stringify(stock));
+    }
+
+    function afficherStock() {
+      const parfums = getParfums();
+      const stock = getStock();
+
+      if (parfums.length === 0) {
+        document.getElementById("stockJour").innerHTML = "<p>Aucun parfum. Ajoutez d'abord des parfums dans la section Gestion des parfums.</p>";
+        return;
+      }
+
+      document.getElementById("stockJour").innerHTML = parfums.map((p, i) => {
+        const s = stock[i] !== undefined ? stock[i] : 0;
+        return `
+          <div class="admin-item">
+            <strong>${p.nom}</strong>
+            <input type="number" min="0" value="${s}" onchange="majStock(${i}, this.value)" style="width:80px; margin-left:10px;">
+            ${s === 0 ? '<span class="statut statut-epuise">Épuisé</span>' : '<span class="statut statut-disponible">'+s+' en stock</span>'}
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.majStock = (i, val) => {
+      const stock = getStock();
+      stock[i] = parseInt(val) || 0;
+      saveStock(stock);
+      afficherStock();
+
+      // Sync avec le statut du parfum
+      const parfums = getParfums();
+      if (parfums[i]) {
+        parfums[i].statut = stock[i] === 0 ? "epuise" : "disponible";
+        saveParfums(parfums);
+        afficherParfums();
+      }
+    };
+
+    const _chargerAdmin = chargerAdmin;
+    chargerAdmin = function() {
+      _chargerAdmin();
+      afficherStock();
+    };
+
+  
+    // ---------- AVIS ----------
+    function getAvis() {
+      return JSON.parse(localStorage.getItem("jacyyy_avis") || "[]");
+    }
+    function saveAvis(list) {
+      localStorage.setItem("jacyyy_avis", JSON.stringify(list));
+    }
+
+    function afficherAvisAdmin() {
+      const avis = getAvis();
+      const container = document.getElementById("gestionAvis");
+      if (!container) return;
+
+      container.innerHTML = avis.length
+        ? avis.map((a, i) => `
+            <div class="admin-item">
+              <strong>${a.prenom}</strong> · ${a.date} · 
+              <span class="statut statut-${a.statut === "valide" ? "disponible" : a.statut === "refuse" ? "epuise" : "avenir"}">
+                ${a.statut === "valide" ? "✅ Validé" : a.statut === "refuse" ? "❌ Refusé" : "⏳ En attente"}
+              </span>
+              <p style="font-size:12px;margin:6px 0;">« ${a.texte} »</p>
+              ${a.photo ? `<img src="${a.photo}" alt="" style="width:70px;height:70px;border-radius:50%;object-fit:cover;">` : ""}
+              <div class="actions">
+                <button onclick="validerAvis(${i})">Valider</button>
+                <button onclick="refuserAvis(${i})">Refuser</button>
+                <button onclick="supprimerAvis(${i})">Supprimer</button>
+              </div>
+            </div>
+          `).join("")
+        : "<p>Aucun avis pour l'instant.</p>";
+    }
+
+    window.validerAvis = (i) => {
+      const avis = getAvis();
+      avis[i].statut = "valide";
+      saveAvis(avis);
+      afficherAvisAdmin();
+    };
+    window.refuserAvis = (i) => {
+      const avis = getAvis();
+      avis[i].statut = "refuse";
+      saveAvis(avis);
+      afficherAvisAdmin();
+    };
+    window.supprimerAvis = (i) => {
+      const avis = getAvis();
+      avis.splice(i, 1);
+      saveAvis(avis);
+      afficherAvisAdmin();
+    };
+
+    const _chargerAdmin = chargerAdmin;
+    chargerAdmin = function() {
+      _chargerAdmin();
+      afficherAvisAdmin();
     };
 
   </script>

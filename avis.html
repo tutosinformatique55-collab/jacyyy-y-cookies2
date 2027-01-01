@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laisser un avis · Jacyyy.y Cookies</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Pacifico&family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="avis.css">
+</head>
+<body>
+
+  <div class="fleurs-deco">
+    <div class="fleur fleur--tl"></div>
+    <div class="fleur fleur--tr"></div>
+    <div class="fleur fleur--bl"></div>
+    <div class="fleur fleur--br"></div>
+  </div>
+
+  <header class="header">
+    <div class="logo">Jacyyy.y<span>Cookies · ESTD 2026</span></div>
+    <nav class="nav">
+      <a href="composer.html">Composer ma box</a>
+      <a href="produits.html">Produits</a>
+      <a href="evenements.html">Événements</a>
+      <a href="infos.html">Infos pratiques</a>
+      <a href="avis.html">Avis</a>
+      <a href="commande.html">Panier <span class="panier">0</span></a>
+    </nav>
+    <button class="burger">☰</button>
+  </header>
+
+  <main class="avis-page">
+    <h1>Laisser un avis 🌟</h1>
+    <p class="sous-titre">Votre avis sera publié après validation.</p>
+
+    <form id="formAvis" class="avis-form">
+      <label>Votre prénom *</label>
+      <input type="text" id="prenomAvis" required placeholder="Ex: Marie">
+
+      <label>Votre avis *</label>
+      <textarea id="texteAvis" rows="4" required placeholder="Racontez votre expérience…"></textarea>
+
+      <label>Photo (optionnelle)</label>
+      <input type="file" id="photoAvis" accept="image/*">
+
+      <button type="submit">Envoyer mon avis</button>
+    </form>
+
+    <p class="merci" id="merci" style="display:none;">Merci ! Votre avis sera publié après validation 🌸</p>
+  </main>
+
+  <script>
+    document.getElementById("formAvis").addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const avis = JSON.parse(localStorage.getItem("jacyyy_avis") || "[]");
+
+      const photoInput = document.getElementById("photoAvis");
+      const file = photoInput.files[0];
+
+      const enregistrer = (photoBase64) => {
+        avis.push({
+          prenom: document.getElementById("prenomAvis").value,
+          texte: document.getElementById("texteAvis").value,
+          photo: photoBase64 || null,
+          statut: "en_attente",
+          date: new Date().toISOString().slice(0, 10)
+        });
+        localStorage.setItem("jacyyy_avis", JSON.stringify(avis));
+
+        document.getElementById("formAvis").style.display = "none";
+        document.getElementById("merci").style.display = "block";
+      };
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => enregistrer(reader.result);
+        reader.readAsDataURL(file);
+      } else {
+        enregistrer(null);
+      }
+    });
+  </script>
+</body>
+</html>

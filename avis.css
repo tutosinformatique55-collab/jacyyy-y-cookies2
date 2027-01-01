@@ -1,0 +1,58 @@
+.avis-page {
+  position: relative;
+  z-index: 2;
+  padding: 40px 20px 80px;
+  max-width: 600px;
+  margin: 0 auto;
+  text-align: center;
+}
+.avis-page h1 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 900;
+  font-size: clamp(30px, 4vw, 44px);
+  color: #8B2942;
+}
+.avis-page .sous-titre {
+  color: #7a5a5e;
+  margin: 8px 0 24px;
+}
+.avis-form {
+  background: #FDF2F4;
+  border: 2px solid #8B2942;
+  border-radius: 22px;
+  padding: 26px;
+  text-align: left;
+}
+.avis-form label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 14px;
+  margin-bottom: 6px;
+}
+.avis-form input,
+.avis-form textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid #f0d6da;
+  border-radius: 12px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+}
+.avis-form button {
+  width: 100%;
+  margin-top: 20px;
+  background: #8B2942;
+  color: #fff;
+  border: none;
+  padding: 14px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+.merci {
+  margin-top: 20px;
+  font-weight: 700;
+  color: #8B2942;
+}
