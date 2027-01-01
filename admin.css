@@ -166,3 +166,75 @@
   font-weight: 700;
   margin-left: 8px;
 }
+
+/* Blocs de bilan */
+.blocs-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.bloc-carte {
+  background: #fff;
+  border: 2px solid #8B2942;
+  border-radius: 14px;
+  padding: 16px;
+  font-size: 13px;
+}
+.bloc-carte h3 {
+  font-family: 'Fraunces', Georgia, serif;
+  color: #8B2942;
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+.bloc-carte p {
+  margin: 4px 0;
+  color: #3D2C2E;
+}
+.decision {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.decision.rentable { background: #d9f5e1; color: #1f7a3d; }
+.decision.faible { background: #fff3cd; color: #8a6d3b; }
+.decision.arreter { background: #f7d6d9; color: #8B2942; }
+.decision.neutre { background: #f0f0f0; color: #888; }
+
+/* Formulaire vente */
+#formVente {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+#formVente label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #3D2C2E;
+  display: block;
+}
+#formVente input, #formVente select {
+  width: 100%;
+  padding: 10px;
+  border: 1.5px solid #f0d6da;
+  border-radius: 10px;
+  font-size: 13px;
+}
+#formVente button {
+  grid-column: span 2;
+  background: #8B2942;
+  color: #fff;
+  border: none;
+  padding: 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  #formVente { grid-template-columns: 1fr; }
+  #formVente button { grid-column: span 1; }
+}

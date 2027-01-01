@@ -36,47 +36,60 @@
 
     <div id="adminPanel" style="display:none">
 
-      <!-- Tableau de bord -->
+      <!-- SAISIE VENTE -->
       <section class="admin-section">
-        <h2>📊 Tableau de bord</h2>
-        <div class="admin-stats" id="statsAdmin"></div>
-      </section>
-
-      <!-- Ventes jour par jour -->
-      <section class="admin-section">
-        <h2>📅 Ventes jour par jour</h2>
+        <h2>📝 Saisir une vente</h2>
         <form id="formVente">
+          <label>Date</label>
           <input type="date" id="dateVente" required>
-          <input type="number" id="nbCookies" placeholder="Cookies vendus" min="0">
-          <input type="number" id="nbBoissons" placeholder="Boissons vendues" min="0">
-          <input type="number" id="montantVente" placeholder="Montant gagné (FCFA)" min="0" required>
+
+          <label>Catégorie</label>
+          <select id="categorie" required>
+            <option value="">Choisir…</option>
+            <option value="cookies">Cookies</option>
+            <option value="boissons">Boissons</option>
+          </select>
+
+          <label>Produit</label>
+          <select id="produit" required>
+            <option value="">Choisir…</option>
+          </select>
+
+          <label>Quantité</label>
+          <input type="number" id="quantite" min="1" required>
+
+          <label>Prix unitaire (FCFA)</label>
+          <input type="number" id="prixUnitaire" min="0" required>
+
+          <label>Coût unitaire (FCFA)</label>
+          <input type="number" id="coutUnitaire" min="0" required>
+
           <button type="submit">Ajouter la vente</button>
         </form>
+      </section>
+
+      <!-- BILAN DES 4 BLOCS -->
+      <section class="admin-section">
+        <h2>📊 Bilan global (tous les temps)</h2>
+        <div class="blocs-grille" id="bilanGlobal"></div>
+      </section>
+
+      <!-- BILAN 3 MOIS -->
+      <section class="admin-section">
+        <h2>📈 Bilan 3 mois glissants</h2>
+        <div class="blocs-grille" id="bilan3Mois"></div>
+      </section>
+
+      <!-- LISTE VENTES -->
+      <section class="admin-section">
+        <h2>📋 Dernières ventes</h2>
         <div id="listeVentes"></div>
       </section>
 
-      <!-- Calendrier dépenses -->
+      <!-- COÛTS UNITAIRES PAR DÉFAUT -->
       <section class="admin-section">
-        <h2>📅 Calendrier des dépenses</h2>
-        <form id="formDepense">
-          <input type="date" id="dateDepense" required>
-          <input type="text" id="libelleDepense" placeholder="Libellé (ex: farine)" required>
-          <input type="number" id="montantDepense" placeholder="Montant (FCFA)" min="0" required>
-          <button type="submit">Ajouter la dépense</button>
-        </form>
-        <div id="listeDepenses"></div>
-      </section>
-
-      <!-- Bénéfice par mois -->
-      <section class="admin-section">
-        <h2>📈 Bénéfice par mois</h2>
-        <div id="beneficeMois"></div>
-      </section>
-
-      <!-- Classement parfums -->
-      <section class="admin-section">
-        <h2>🏆 Classement des parfums les plus vendus</h2>
-        <div id="classementParfums"></div>
+        <h2>⚙️ Coûts unitaires par défaut</h2>
+        <div id="coutsParDefaut"></div>
       </section>
 
     </div>
@@ -84,6 +97,22 @@
 
   <script>
     const MDP = "Lomé@2007";
+
+    const PRODUITS = {
+      cookies: {
+        "1500": { nom: "Cookies — 1 500 FCFA", prix: 1500, cout: 500 },
+        "2000": { nom: "Cookies — 2 000 FCFA", prix: 2000, cout: 700 }
+      },
+      boissons: {
+        "lait": { nom: "Lait", prix: 1000, cout: 400 },
+        "bissap": { nom: "Bissap", prix: 1000, cout: 400 }
+      }
+    };
+
+    let coutsDefaut = JSON.parse(localStorage.getItem("jacyyy_couts_defaut") || JSON.stringify({ "1500": 500, "2000": 700, "lait": 400, "bissap": 400 }));
+
+    function getVentes() { return JSON.parse(localStorage.getItem("jacyyy_ventes") || "[]"); }
+    function saveVentes(v) { localStorage.setItem("jacyyy_ventes", JSON.stringify(v)); }
 
     document.getElementById("btnLogin").addEventListener("click", () => {
       if (document.getElementById("mdpAdmin").value === MDP) {
@@ -93,125 +122,144 @@
       } else alert("Mot de passe incorrect");
     });
 
-    // ---------- VENTES ----------
-    function getVentes() {
-      return JSON.parse(localStorage.getItem("jacyyy_ventes") || "[]");
-    }
-    function saveVentes(v) {
-      localStorage.setItem("jacyyy_ventes", JSON.stringify(v));
-    }
+    // Met à jour la liste des produits selon la catégorie
+    document.getElementById("categorie").addEventListener("change", (e) => {
+      const cat = e.target.value;
+      const select = document.getElementById("produit");
+      select.innerHTML = '<option value="">Choisir…</option>';
+      if (cat === "cookies") {
+        select.innerHTML += '<option value="1500">Cookies — 1 500 FCFA</option>';
+        select.innerHTML += '<option value="2000">Cookies — 2 000 FCFA</option>';
+      } else if (cat === "boissons") {
+        select.innerHTML += '<option value="lait">Lait</option>';
+        select.innerHTML += '<option value="bissap">Bissap</option>';
+      }
+    });
 
-    // ---------- DÉPENSES ----------
-    function getDepenses() {
-      return JSON.parse(localStorage.getItem("jacyyy_depenses") || "[]");
-    }
-    function saveDepenses(d) {
-      localStorage.setItem("jacyyy_depenses", JSON.stringify(d));
-    }
+    // Pré-remplit prix et coût unitaire selon le produit
+    document.getElementById("produit").addEventListener("change", (e) => {
+      const val = e.target.value;
+      const cat = document.getElementById("categorie").value;
+      if (!val) return;
+      const p = PRODUITS[cat][val];
+      document.getElementById("prixUnitaire").value = p.prix;
+      document.getElementById("coutUnitaire").value = coutsDefaut[val] || p.cout;
+    });
 
-    // ---------- AFFICHAGE ----------
-    function chargerAdmin() {
-      const ventes = getVentes();
-      const depenses = getDepenses();
-
-      // Tableau de bord
-      const totalVentes = ventes.reduce((s, v) => s + Number(v.montant), 0);
-      const totalDepenses = depenses.reduce((s, d) => s + Number(d.montant), 0);
-      const benefice = totalVentes - totalDepenses;
-      document.getElementById("statsAdmin").innerHTML = `
-        <div class="stat-carte"><span>💰 CA total</span><strong>${totalVentes.toLocaleString('fr-FR')} FCFA</strong></div>
-        <div class="stat-carte"><span>💸 Dépenses totales</span><strong>${totalDepenses.toLocaleString('fr-FR')} FCFA</strong></div>
-        <div class="stat-carte"><span>📈 Bénéfice</span><strong>${benefice.toLocaleString('fr-FR')} FCFA</strong></div>
-      `;
-
-      // Liste ventes
-      document.getElementById("listeVentes").innerHTML = ventes.length
-        ? ventes.map(v => `<div class="admin-item">
-            <strong>${v.date}</strong> · ${v.nbCookies} cookies · ${v.nbBoissons} boissons · <strong>${Number(v.montant).toLocaleString('fr-FR')} FCFA</strong>
-            <button onclick="supprimerVente('${v.date}')">✕</button>
-          </div>`).join("")
-        : "<p>Aucune vente enregistrée.</p>";
-
-      // Liste dépenses
-      document.getElementById("listeDepenses").innerHTML = depenses.length
-        ? depenses.map(d => `<div class="admin-item">
-            <strong>${d.date}</strong> · ${d.libelle} · <strong>${Number(d.montant).toLocaleString('fr-FR')} FCFA</strong>
-            <button onclick="supprimerDepense('${d.date}', '${d.libelle}')">✕</button>
-          </div>`).join("")
-        : "<p>Aucune dépense enregistrée.</p>";
-
-      // Bénéfice par mois
-      const moisMap = {};
-      ventes.forEach(v => {
-        const m = v.date.slice(0, 7);
-        moisMap[m] = moisMap[m] || { ventes: 0, depenses: 0 };
-        moisMap[m].ventes += Number(v.montant);
-      });
-      depenses.forEach(d => {
-        const m = d.date.slice(0, 7);
-        moisMap[m] = moisMap[m] || { ventes: 0, depenses: 0 };
-        moisMap[m].depenses += Number(d.montant);
-      });
-      document.getElementById("beneficeMois").innerHTML = Object.keys(moisMap).length
-        ? Object.entries(moisMap).sort().map(([mois, data]) => `
-            <div class="admin-item">
-              <strong>${mois}</strong> · CA : ${data.ventes.toLocaleString('fr-FR')} FCFA · Dépenses : ${data.depenses.toLocaleString('fr-FR')} FCFA · Bénéfice : <strong>${(data.ventes - data.depenses).toLocaleString('fr-FR')} FCFA</strong>
-            </div>`).join("")
-        : "<p>Aucune donnée.</p>";
-
-      // Classement parfums (depuis commandes localStorage)
-      const commandes = Object.keys(localStorage)
-        .filter(k => k.startsWith("jacyyy_commande_"))
-        .map(k => JSON.parse(localStorage.getItem(k)));
-      const parfumsCount = {};
-      commandes.forEach(c => {
-        if (c.box && Array.isArray(c.box)) {
-          c.box.forEach(id => parfumsCount[id] = (parfumsCount[id] || 0) + 1);
-        }
-      });
-      const parfumsNoms = {1:"Classique",2:"Chocolat au lait",3:"Bissap",4:"Caramel beurre salé",5:"Chocolat blanc",6:"Noix de coco",7:"Fruits rouges",8:"Trois chocolats",9:"Tout chocolat"};
-      const classement = Object.entries(parfumsCount)
-        .sort((a, b) => b[1] - a[1])
-        .map(([id, nb]) => `<div class="admin-item"><strong>${parfumsNoms[id] || "Parfum " + id}</strong> — ${nb} fois vendu</div>`)
-        .join("");
-      document.getElementById("classementParfums").innerHTML = classement || "<p>Aucune vente enregistrée.</p>";
-    }
-
-    window.supprimerVente = (date) => {
-      saveVentes(getVentes().filter(v => v.date !== date));
-      chargerAdmin();
-    };
-    window.supprimerDepense = (date, libelle) => {
-      saveDepenses(getDepenses().filter(d => !(d.date === date && d.libelle === libelle)));
-      chargerAdmin();
-    };
-
+    // Ajouter une vente
     document.getElementById("formVente").addEventListener("submit", (e) => {
       e.preventDefault();
       const ventes = getVentes();
       ventes.push({
-        date: dateVente.value,
-        nbCookies: parseInt(nbCookies.value) || 0,
-        nbBoissons: parseInt(nbBoissons.value) || 0,
-        montant: parseFloat(montantVente.value)
+        date: document.getElementById("dateVente").value,
+        categorie: document.getElementById("categorie").value,
+        produit: document.getElementById("produit").value,
+        quantite: parseInt(document.getElementById("quantite").value),
+        prixUnitaire: parseFloat(document.getElementById("prixUnitaire").value),
+        coutUnitaire: parseFloat(document.getElementById("coutUnitaire").value)
       });
       saveVentes(ventes);
       e.target.reset();
+      document.getElementById("produit").innerHTML = '<option value="">Choisir…</option>';
       chargerAdmin();
     });
 
-    document.getElementById("formDepense").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const depenses = getDepenses();
-      depenses.push({
-        date: dateDepense.value,
-        libelle: libelleDepense.value,
-        montant: parseFloat(montantDepense.value)
+    // Calcule le bilan pour une période
+    function calculerBilan(ventes, debut, fin) {
+      const bilan = {
+        "cookies_1500": { nom: "Cookies — 1 500 FCFA", quantite: 0, ca: 0, cout: 0, benefice: 0 },
+        "cookies_2000": { nom: "Cookies — 2 000 FCFA", quantite: 0, ca: 0, cout: 0, benefice: 0 },
+        "lait": { nom: "Lait", quantite: 0, ca: 0, cout: 0, benefice: 0 },
+        "bissap": { nom: "Bissap", quantite: 0, ca: 0, cout: 0, benefice: 0 }
+      };
+
+      ventes.forEach(v => {
+        if (debut && v.date < debut) return;
+        if (fin && v.date > fin) return;
+        let key;
+        if (v.categorie === "cookies") key = "cookies_" + v.produit;
+        else key = v.produit;
+
+        if (!bilan[key]) return;
+        bilan[key].quantite += v.quantite;
+        bilan[key].ca += v.quantite * v.prixUnitaire;
+        bilan[key].cout += v.quantite * v.coutUnitaire;
+        bilan[key].benefice += v.quantite * (v.prixUnitaire - v.coutUnitaire);
       });
-      saveDepenses(depenses);
-      e.target.reset();
+
+      return bilan;
+    }
+
+    // Décision visuelle
+    function decision(bloc) {
+      if (bloc.quantite === 0) return { label: "—", classe: "neutre" };
+      const marge = bloc.benefice / bloc.ca;
+      if (marge >= 0.3) return { label: "✅ Rentable — Continuer", classe: "rentable" };
+      if (marge >= 0.1) return { label: "⚠️ Faible — À surveiller", classe: "faible" };
+      return { label: "❌ À arrêter", classe: "arreter" };
+    }
+
+    function afficherBilan(bilan, containerId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = Object.values(bilan).map(bloc => {
+        const dec = decision(bloc);
+        return `
+          <div class="bloc-carte">
+            <h3>${bloc.nom}</h3>
+            <p>Quantité : <strong>${bloc.quantite}</strong></p>
+            <p>CA : <strong>${bloc.ca.toLocaleString('fr-FR')} FCFA</strong></p>
+            <p>Coût total : <strong>${bloc.cout.toLocaleString('fr-FR')} FCFA</strong></p>
+            <p>Bénéfice net : <strong>${bloc.benefice.toLocaleString('fr-FR')} FCFA</strong></p>
+            <p class="decision ${dec.classe}">${dec.label}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function chargerAdmin() {
+      const ventes = getVentes();
+
+      // Bilan global
+      const bilanGlobal = calculerBilan(ventes, null, null);
+      afficherBilan(bilanGlobal, "bilanGlobal");
+
+      // Bilan 3 mois
+      const aujourdhui = new Date();
+      const ilYa3Mois = new Date();
+      ilYa3Mois.setMonth(aujourdhui.getMonth() - 3);
+      const debut = ilYa3Mois.toISOString().slice(0, 10);
+      const bilan3Mois = calculerBilan(ventes, debut, null);
+      afficherBilan(bilan3Mois, "bilan3Mois");
+
+      // Liste ventes (10 dernières)
+      const last10 = ventes.slice(-10).reverse();
+      document.getElementById("listeVentes").innerHTML = last10.length
+        ? last10.map((v, i) => `
+            <div class="admin-item">
+              <strong>${v.date}</strong> · ${v.categorie} · ${v.produit} · ${v.quantite} × ${v.prixUnitaire.toLocaleString('fr-FR')} FCFA
+              <button onclick="supprimerVente(${ventes.length - 1 - i})">✕</button>
+            </div>`).join("")
+        : "<p>Aucune vente enregistrée.</p>";
+
+      // Coûts par défaut
+      document.getElementById("coutsParDefaut").innerHTML = Object.entries(coutsDefaut).map(([key, val]) => `
+        <div class="admin-item">
+          <strong>${key}</strong> : <input type="number" value="${val}" onchange="majCoutDefaut('${key}', this.value)" style="width:100px;">
+        </div>
+      `).join("");
+    }
+
+    window.supprimerVente = (index) => {
+      const ventes = getVentes();
+      ventes.splice(index, 1);
+      saveVentes(ventes);
       chargerAdmin();
-    });
+    };
+
+    window.majCoutDefaut = (key, val) => {
+      coutsDefaut[key] = parseFloat(val);
+      localStorage.setItem("jacyyy_couts_defaut", JSON.stringify(coutsDefaut));
+    };
   </script>
 </body>
 </html>
