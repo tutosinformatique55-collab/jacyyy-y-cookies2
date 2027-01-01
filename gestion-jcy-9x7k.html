@@ -157,13 +157,7 @@
     function getVentes() { return JSON.parse(localStorage.getItem("jacyyy_ventes") || "[]"); }
     function saveVentes(v) { localStorage.setItem("jacyyy_ventes", JSON.stringify(v)); }
 
-    document.getElementById("btnLogin").addEventListener("click", () => {
-      if (document.getElementById("mdpAdmin").value === MDP) {
-        document.getElementById("adminLogin").style.display = "none";
-        document.getElementById("adminPanel").style.display = "block";
-        chargerAdmin();
-      } else alert("Mot de passe incorrect");
-    });
+    
 
     // Met à jour la liste des produits selon la catégorie
     document.getElementById("categorie").addEventListener("change", (e) => {
@@ -474,6 +468,22 @@
       _chargerAdmin();
       afficherAvisAdmin();
     };
+
+  
+    // ---- LOGIN ADMIN ----
+    const btnLogin = document.getElementById("btnLogin");
+    if (btnLogin) {
+      btnLogin.addEventListener("click", () => {
+        const mdp = document.getElementById("mdpAdmin").value;
+        if (mdp === MDP) {
+          document.getElementById("adminLogin").style.display = "none";
+          document.getElementById("adminPanel").style.display = "block";
+          if (typeof chargerAdmin === "function") chargerAdmin();
+        } else {
+          alert("Mot de passe incorrect");
+        }
+      });
+    }
 
   </script>
 </body>
