@@ -41,3 +41,28 @@ function produitSVG(type) {
 function produitDataURI(type) {
   return "data:image/svg+xml;utf8," + encodeURIComponent(produitSVG(type).trim());
 }
+
+// Ajout Lait et Bissap
+const _ancienProduitSVG = produitSVG;
+produitSVG = function(type) {
+  if (type === "lait") {
+    return `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+      <ellipse cx="50" cy="90" rx="28" ry="6" fill="#000" opacity="0.12"/>
+      <path d="M35 30 L65 30 L72 85 Q73 90 50 90 Q27 90 28 85 Z" fill="#F5F1E8" stroke="#C48B8B" stroke-width="1.5"/>
+      <path d="M35 30 L65 30 L62 42 L38 42 Z" fill="#E8B4B8"/>
+      <text x="50" y="65" text-anchor="middle" font-family="Pacifico, cursive" font-size="10" fill="#8B2942">Lait</text>
+    </svg>`;
+  }
+  if (type === "bissap") {
+    return `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+      <ellipse cx="50" cy="90" rx="28" ry="6" fill="#000" opacity="0.12"/>
+      <path d="M35 30 L65 30 L72 85 Q73 90 50 90 Q27 90 28 85 Z" fill="#B82E4E" stroke="#8B2942" stroke-width="1.5"/>
+      <path d="M35 30 L65 30 L62 42 L38 42 Z" fill="#E8B4B8"/>
+      <circle cx="50" cy="58" r="12" fill="#F2A7B5" opacity="0.7"/>
+      <text x="50" y="62" text-anchor="middle" font-family="Pacifico, cursive" font-size="9" fill="#8B2942">Bissap</text>
+    </svg>`;
+  }
+  return _ancienProduitSVG(type);
+};
