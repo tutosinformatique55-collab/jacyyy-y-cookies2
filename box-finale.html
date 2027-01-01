@@ -22,11 +22,16 @@
       <a href="composer.html">Composer ma box</a>
       <a href="produits.html">Produits</a>
       <a href="evenements.html">Événements</a>
-      <a href="infos.html">Infos pratiques</a><a href="suivi.html">Suivi</a>
+      <a href="infos.html">Infos pratiques</a>
+      <a href="suivi.html">Suivi</a>
       <a href="commande.html">Panier <span class="panier">0</span></a>
     </nav>
     <button class="burger">☰</button>
   </header>
+
+  <section class="final-bandeau">
+    <h1>Elle hésite ? le site la <span class="badge-titre">remplit</span></h1>
+  </section>
 
   <section class="final-section">
     <div class="final-cadre">
@@ -43,8 +48,10 @@
         </div>
       </div>
 
-      <h3 class="final-titre">Votre box est prête</h3>
+      <h2 class="final-titre">Votre box est prête</h2>
       <p class="final-aide">Touchez un cookie dans la box pour le retirer.</p>
+
+      <div class="final-recap" id="finalRecap"></div>
 
       <button class="btn-panier-final" id="btnPanierFinal">
         Ajouter au panier, <span id="prixFinal">10 500 FCFA</span>
@@ -59,75 +66,46 @@
   </section>
 
   <script>
-    // Récupère le prix total depuis la page Composer
-    const total = localStorage.getItem("jacyyy_total");
+    const PARFUMS = {
+      1: { nom: "Classique", prix: 1500 },
+      2: { nom: "Chocolat au lait", prix: 1500 },
+      3: { nom: "Bissap", prix: 2000 },
+      4: { nom: "Caramel beurre salé", prix: 2000 },
+      5: { nom: "Chocolat blanc", prix: 2000 },
+      6: { nom: "Noix de coco", prix: 1500 },
+      7: { nom: "Fruits rouges", prix: 2000 },
+      8: { nom: "Trois chocolats", prix: 2000 },
+      9: { nom: "Tout chocolat", prix: 1500 }
+    };
+
+    const boxIds = JSON.parse(localStorage.getItem("jacyyy_box_final") || "[]");
+    const total = parseInt(localStorage.getItem("jacyyy_total") || "0");
+
+    // Récap box
+    const counts = {};
+    boxIds.forEach(id => counts[id] = (counts[id] || 0) + 1);
+    document.getElementById("finalRecap").innerHTML = Object.entries(counts).map(([id, qty]) => {
+      const p = PARFUMS[id];
+      return p ? `<div class="recap-cookie"><span>${qty} × ${p.nom}</span><span>${(qty*p.prix).toLocaleString('fr-FR')} FCFA</span></div>` : "";
+    }).join("");
+
     if (total) {
-      document.getElementById("prixFinal").textContent =
-        Number(total).toLocaleString("fr-FR") + " FCFA";
+      document.getElementById("prixFinal").textContent = total.toLocaleString("fr-FR") + " FCFA";
     }
-    document.getElementById("btnSurprendre").addEventListener("click", () => {
+
+    document.getElementById("btnPanierFinal").addEventListener("click", () => {
       window.location.href = "commande.html";
     });
+
+    document.getElementById("btnSurprendre").addEventListener("click", () => {
+      window.location.href = "composer.html";
+    });
+
     document.getElementById("btnViderFinal").addEventListener("click", () => {
+      localStorage.removeItem("jacyyy_box_final");
       localStorage.removeItem("jacyyy_total");
-      window.location.href = "commande.html";
+      window.location.href = "composer.html";
     });
   </script>
-
-<script>
-  // Met à jour le compteur panier dans le header
-  function majCompteurPanier() {
-    const box = JSON.parse(localStorage.getItem("jacyyy_box") || "[]");
-    const n = box.length;
-    document.querySelectorAll(".panier").forEach(el => {
-      el.textContent = n;
-    });
-  }
-  majCompteurPanier();
-  window.addEventListener("storage", majCompteurPanier);
-</script>
-
 </body>
 </html>
-
-<script>
-  // Sauvegarder la box et rediriger vers la page commande
-  document.getElementById("btnPanierFinal")?.addEventListener("click", () => {
-    const boxIds = JSON.parse(localStorage.getItem("jacyyy_box_final") || "[]");
-    const total = localStorage.getItem("jacyyy_total") || "0";
-    // Si la box n'est pas déjà enregistrée, on garde quand même le total
-    if (!boxIds.length) {
-      // fallback : récupérer depuis la dernière box composée
-      const fallbackBox = JSON.parse(localStorage.getItem("jacyyy_box") || "[]");
-      localStorage.setItem("jacyyy_box_final", JSON.stringify(fallbackBox));
-    }
-    localStorage.setItem("jacyyy_total", total);
-    window.location.href = "commande.html";
-  });
-
-  // Bouton Surprenez-moi → retour à la composition
-  document.getElementById("btnSurprendre")?.addEventListener("click", () => {
-    window.location.href = "composer.html";
-  });
-
-  // Bouton Vider la box → retour à la composition, box vidée
-  document.getElementById("btnViderFinal")?.addEventListener("click", () => {
-    localStorage.removeItem("jacyyy_box");
-    localStorage.removeItem("jacyyy_box_final");
-    localStorage.removeItem("jacyyy_total");
-    window.location.href = "composer.html";
-  });
-</script>
-
-<script>
-  document.getElementById("btnPanierFinal")?.addEventListener("click", () => {
-    const boxIds = JSON.parse(localStorage.getItem("jacyyy_box_final") || "[]");
-    const total = localStorage.getItem("jacyyy_total") || "0";
-    if (!boxIds.length) {
-      const fallbackBox = JSON.parse(localStorage.getItem("jacyyy_box") || "[]");
-      localStorage.setItem("jacyyy_box_final", JSON.stringify(fallbackBox));
-    }
-    localStorage.setItem("jacyyy_total", total);
-    window.location.href = "commande.html";
-  });
-</script>

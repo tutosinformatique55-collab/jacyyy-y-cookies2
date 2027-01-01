@@ -1,4 +1,3 @@
-/* ====== ÉCRAN FINAL - DÉCOR EXACT DE LA RÉFÉRENCE ====== */
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
@@ -7,32 +6,18 @@ body {
   color: #3D2C2E;
   min-height: 100vh;
   overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
 }
 
-/* ====== FLEURS AUX 4 COINS ====== */
-.fleurs-deco {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  overflow: hidden;
-}
+/* Fleurs coins */
+.fleurs-deco { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
 .fleur {
   position: absolute;
-  width: 200px;
-  height: 200px;
-  background: #F06292;
-  border-radius: 50%;
-  opacity: 0.95;
+  width: 200px; height: 200px;
+  background: #F06292; border-radius: 50%; opacity: 0.95;
 }
 .fleur::before, .fleur::after {
-  content: '';
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  background: inherit;
-  border-radius: 50%;
+  content: ''; position: absolute; width: 100%; height: 100%;
+  background: inherit; border-radius: 50%;
 }
 .fleur::before { transform: rotate(60deg) translateX(72px); }
 .fleur::after  { transform: rotate(-60deg) translateX(72px); }
@@ -41,132 +26,89 @@ body {
 .fleur--bl { bottom: -72px; left: -72px; }
 .fleur--br { bottom: -72px; right: -72px; }
 
-/* ====== HEADER ====== */
+/* Header */
 .header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 14px 40px;
-  background: #FFFFFF;
-  position: sticky;
-  top: 0;
-  z-index: 50;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 40px; background: #fff;
+  position: sticky; top: 0; z-index: 50;
   border-bottom: 1px solid #f3e1e4;
 }
-.logo {
-  font-family: 'Pacifico', cursive;
-  font-size: 26px;
-  color: #8B2942;
-  line-height: 1;
-}
+.logo { font-family: 'Pacifico', cursive; font-size: 26px; color: #8B2942; line-height: 1; }
 .logo span {
-  display: block;
-  font-family: 'Poppins', sans-serif;
-  font-size: 9px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: #C48B8B;
-  margin-top: 2px;
+  display: block; font-family: 'Poppins', sans-serif;
+  font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+  color: #C48B8B; margin-top: 2px;
 }
 .nav { display: flex; gap: 24px; align-items: center; }
-.nav a {
-  text-decoration: none;
-  color: #3D2C2E;
-  font-size: 13px;
-  font-weight: 500;
-}
+.nav a { text-decoration: none; color: #3D2C2E; font-size: 13px; font-weight: 500; }
 .nav a:hover { color: #8B2942; }
 .panier {
-  background: #8B2942;
-  color: #fff;
-  border-radius: 50%;
-  width: 24px;
-  height: 24px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  margin-left: 6px;
+  background: #8B2942; color: #fff; border-radius: 50%;
+  width: 24px; height: 24px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; margin-left: 6px;
 }
 
-/* ====== BANDEAU TITRE ====== */
+/* Bandeau titre */
 .final-bandeau {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-  padding: 26px 20px 8px;
+  position: relative; z-index: 2;
+  text-align: center; padding: 26px 20px 8px;
 }
 .final-bandeau h1 {
-  font-family: 'Fraunces', Georgia, serif;
-  font-weight: 900;
+  font-family: 'Fraunces', serif; font-weight: 900;
   font-size: clamp(30px, 4.5vw, 52px);
-  color: #8B2942;
-  line-height: 1.1;
+  color: #8B2942; line-height: 1.1;
 }
 .badge-titre {
-  display: inline-block;
-  background: #E8B4B8;
-  color: #8B2942;
-  padding: 4px 16px;
-  border-radius: 14px;
+  display: inline-block; background: #E8B4B8; color: #8B2942;
+  padding: 4px 16px; border-radius: 14px;
   transform: rotate(-2deg);
 }
 
-/* ====== CADRE PRINCIPAL ====== */
+/* Cadre principal */
 .final-section {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative; z-index: 2;
+  display: flex; align-items: center; justify-content: center;
   padding: 20px 20px 60px;
-  min-height: auto;
 }
 .final-cadre {
   background: #FDF2F4;
   border: 3px solid #8B2942;
   border-radius: 26px;
-  padding: 50px 40px 36px;
+  padding: 46px 40px 34px;
   text-align: center;
-  max-width: 640px;
-  width: 100%;
+  max-width: 640px; width: 100%;
   box-shadow: 0 20px 50px rgba(139,41,66,.12);
 }
 
-/* ====== BOÎTE CADEAU AVEC NOEUD ====== */
+/* Boîte cadeau */
 .boite-cadeau {
   position: relative;
-  width: 280px;
-  height: 160px;
+  width: 280px; height: 160px;
   margin: 0 auto 28px;
   background: linear-gradient(135deg, #f9d7dc 0%, #f3c1c8 100%);
   border-radius: 12px;
   box-shadow: 0 14px 32px rgba(139,41,66,.28), inset 0 -6px 14px rgba(139,41,66,.12);
 }
 .boite-ruban-h {
-  position: absolute;
-  top: 50%; left: 0; right: 0;
+  position: absolute; top: 50%; left: 0; right: 0;
   height: 28px; margin-top: -14px;
   background: linear-gradient(180deg, #e0557a 0%, #c73b62 100%);
   box-shadow: 0 2px 6px rgba(139,41,66,.35);
 }
 .boite-ruban-v {
-  position: absolute;
-  left: 50%; top: 0; bottom: 0;
+  position: absolute; left: 50%; top: 0; bottom: 0;
   width: 28px; margin-left: -14px;
   background: linear-gradient(90deg, #e0557a 0%, #c73b62 100%);
   box-shadow: 2px 0 6px rgba(139,41,66,.35);
 }
 .boite-noeud {
-  position: absolute;
-  left: 50%; top: 50%;
+  position: absolute; left: 50%; top: 50%;
   transform: translate(-50%, -58%);
-  width: 130px; height: 92px;
-  z-index: 3;
+  width: 130px; height: 92px; z-index: 3;
 }
 .noeud-boucle {
-  position: absolute;
-  width: 58px; height: 50px;
+  position: absolute; width: 58px; height: 50px;
   background: radial-gradient(circle at 30% 30%, #ee6d90 0%, #c73b62 80%);
   border-radius: 50% 50% 45% 55%;
   box-shadow: 0 4px 12px rgba(139,41,66,.35);
@@ -174,71 +116,61 @@ body {
 .noeud-gauche { left: 0; top: 12px; transform: rotate(-22deg); }
 .noeud-droite { right: 0; top: 12px; transform: rotate(22deg); border-radius: 50% 50% 55% 45%; }
 .noeud-centre {
-  position: absolute;
-  left: 50%; top: 50%;
+  position: absolute; left: 50%; top: 50%;
   transform: translate(-50%, -50%);
   width: 30px; height: 34px;
   background: radial-gradient(circle at 35% 35%, #f07a9c 0%, #b82f56 85%);
-  border-radius: 50%;
-  z-index: 4;
+  border-radius: 50%; z-index: 4;
   box-shadow: inset 0 -3px 6px rgba(0,0,0,.15);
 }
 .noeud-queue {
-  position: absolute;
-  width: 22px; height: 44px;
+  position: absolute; width: 22px; height: 44px;
   background: linear-gradient(180deg, #d84570 0%, #a82a4c 100%);
   border-radius: 4px 4px 14px 14px;
-  top: 48px;
-  z-index: 2;
+  top: 48px; z-index: 2;
 }
 .noeud-queue-g { left: 34px; transform: rotate(14deg); }
 .noeud-queue-d { right: 34px; transform: rotate(-14deg); }
 
-/* ====== TEXTE + BOUTON ====== */
+/* Titre + texte */
 .final-titre {
-  font-family: 'Fraunces', Georgia, serif;
-  font-size: 26px;
-  font-weight: 700;
-  color: #8B2942;
-  margin-bottom: 8px;
+  font-family: 'Fraunces', serif; font-size: 26px; font-weight: 700;
+  color: #8B2942; margin-bottom: 8px;
 }
-.final-aide {
+.final-aide { font-size: 13px; color: #7a5a5e; margin-bottom: 18px; }
+
+/* Récap */
+.final-recap {
+  background: #fff;
+  border: 1.5px solid #f0d6da;
+  border-radius: 16px;
+  padding: 14px 18px;
+  text-align: left;
   font-size: 13px;
-  color: #7a5a5e;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
+.final-recap:empty { display: none; }
+.recap-cookie {
+  display: flex; justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px dashed #f0d6da;
+}
+.recap-cookie:last-child { border-bottom: none; }
+
+/* Bouton + liens */
 .btn-panier-final {
-  display: inline-block;
-  width: 100%;
-  max-width: 400px;
-  background: #8B2942;
-  color: #fff;
-  border: none;
-  padding: 16px;
-  border-radius: 999px;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
+  display: inline-block; width: 100%; max-width: 420px;
+  background: #8B2942; color: #fff;
+  border: none; padding: 16px; border-radius: 999px;
+  font-size: 15px; font-weight: 700; cursor: pointer;
   box-shadow: 0 8px 20px rgba(139,41,66,.28);
   transition: transform .2s ease, box-shadow .2s ease;
 }
-.btn-panier-final:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 26px rgba(139,41,66,.38);
-}
-.final-liens {
-  display: flex;
-  justify-content: center;
-  gap: 32px;
-  margin-top: 20px;
-}
+.btn-panier-final:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(139,41,66,.38); }
+.final-liens { display: flex; justify-content: center; gap: 32px; margin-top: 20px; }
 .final-liens button {
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: 13px;
-  color: #3D2C2E;
-  text-decoration: underline;
+  background: none; border: none; cursor: pointer;
+  font-size: 13px; color: #3D2C2E; text-decoration: underline;
   font-family: 'Poppins', sans-serif;
 }
 .final-liens button:hover { color: #8B2942; }
@@ -253,4 +185,6 @@ body {
   .fleur::after  { transform: rotate(-60deg) translateX(50px); }
   .final-cadre { padding: 36px 20px 26px; }
   .boite-cadeau { width: 220px; height: 130px; }
+  .nav { display: none; }
+  .header { padding: 14px 18px; }
 }
