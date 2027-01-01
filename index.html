@@ -28,30 +28,52 @@
 
   
 
+  
+
+
   <button id="btnSon" class="btn-son" title="Activer le son">🔇</button>
-  <audio id="sonAmbiance" loop>
-    <source src="son.mp3" type="audio/mpeg">
-  </audio>
   <script>
-    const btnSon = document.getElementById("btnSon");
-    const son = document.getElementById("sonAmbiance");
+    // Son généré directement (Web Audio API, pas de fichier)
+    let audioCtx = null;
+    let oscillateur = null;
+    let gainNode = null;
     let actif = false;
+
+    function demarrerSon() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      oscillateur = audioCtx.createOscillator();
+      gainNode = audioCtx.createGain();
+      oscillateur.type = "sine";
+      oscillateur.frequency.value = 220; // La3, note douce
+      gainNode.gain.value = 0.05; // très doux
+      oscillateur.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      oscillateur.start();
+    }
+
+    function arreterSon() {
+      if (oscillateur) {
+        oscillateur.stop();
+        oscillateur.disconnect();
+        oscillateur = null;
+      }
+    }
+
+    const btnSon = document.getElementById("btnSon");
     btnSon.addEventListener("click", () => {
       actif = !actif;
       if (actif) {
-        son.volume = 0.3;
-        son.play().then(() => {
-          btnSon.textContent = "🔊";
-        }).catch((err) => {
-          console.warn("Son bloqué :", err);
-          actif = false;
-          btnSon.textContent = "🔇";
-        });
+        demarrerSon();
+        btnSon.textContent = "🔊";
       } else {
-        son.pause();
+        arreterSon();
         btnSon.textContent = "🔇";
       }
     });
+
+    window.addEventListener("beforeunload", arreterSon);
   </script>
 
 </body>
