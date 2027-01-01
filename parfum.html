@@ -89,9 +89,7 @@
   
 
 
-  <audio id="sonAmbiance" autoplay loop>
-    <source src="son.mp3" type="audio/mpeg">
-  </audio>
+  
   <script>
     // Son automatique quand on entre sur la page d'un cookie
     const son = document.getElementById("sonAmbiance");
@@ -112,6 +110,33 @@
     // Stop le son quand on quitte
     window.addEventListener("beforeunload", () => {
       if (son) son.pause();
+    });
+  </script>
+
+
+  <button id="btnSon" class="btn-son" title="Activer le son">🔇</button>
+  <audio id="sonAmbiance" loop>
+    <source src="son.mp3" type="audio/mpeg">
+  </audio>
+  <script>
+    const btnSon = document.getElementById("btnSon");
+    const son = document.getElementById("sonAmbiance");
+    let actif = false;
+    btnSon.addEventListener("click", () => {
+      actif = !actif;
+      if (actif) {
+        son.volume = 0.3;
+        son.play().then(() => {
+          btnSon.textContent = "🔊";
+        }).catch((err) => {
+          console.warn("Son bloqué :", err);
+          actif = false;
+          btnSon.textContent = "🔇";
+        });
+      } else {
+        son.pause();
+        btnSon.textContent = "🔇";
+      }
     });
   </script>
 
