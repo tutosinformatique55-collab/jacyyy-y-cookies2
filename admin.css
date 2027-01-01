@@ -238,3 +238,62 @@
   #formVente { grid-template-columns: 1fr; }
   #formVente button { grid-column: span 1; }
 }
+
+/* Statuts parfums */
+.statut {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-left: 6px;
+}
+.statut-disponible { background: #d9f5e1; color: #1f7a3d; }
+.statut-epuise { background: #f7d6d9; color: #8B2942; }
+.statut-avenir { background: #fff3cd; color: #8a6d3b; }
+
+#formParfum {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+#formParfum label {
+  font-size: 12px;
+  font-weight: 600;
+}
+#formParfum input, #formParfum select {
+  width: 100%;
+  padding: 10px;
+  border: 1.5px solid #f0d6da;
+  border-radius: 10px;
+  font-size: 13px;
+}
+#formParfum button {
+  grid-column: span 2;
+  background: #8B2942;
+  color: #fff;
+  border: none;
+  padding: 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.actions button {
+  margin: 4px 4px 0 0;
+  padding: 4px 10px;
+  font-size: 11px;
+  border-radius: 999px;
+  border: 1px solid #8B2942;
+  background: #fff;
+  color: #8B2942;
+  cursor: pointer;
+}
+.actions button:hover {
+  background: #8B2942;
+  color: #fff;
+}
+@media (max-width: 600px) {
+  #formParfum { grid-template-columns: 1fr; }
+  #formParfum button { grid-column: span 1; }
+}

@@ -80,7 +80,37 @@
         <div class="blocs-grille" id="bilan3Mois"></div>
       </section>
 
-      <!-- LISTE VENTES -->
+      
+      <!-- Gestion des parfums (statuts) -->
+      <section class="admin-section">
+        <h2>🍪 Gestion des parfums</h2>
+
+        <form id="formParfum">
+          <label>Nom</label>
+          <input type="text" id="nomParfum" required>
+          <label>Description</label>
+          <input type="text" id="descParfum">
+          <label>Prix (FCFA)</label>
+          <input type="number" id="prixParfum" required>
+          <label>Catégorie</label>
+          <select id="catParfum">
+            <option value="classique">Classique</option>
+            <option value="chocolat">Chocolaté</option>
+            <option value="fruite">Fruité</option>
+            <option value="gourmand">Gourmand</option>
+          </select>
+          <label>Statut</label>
+          <select id="statutParfum">
+            <option value="disponible">Disponible</option>
+            <option value="epuise">Épuisé</option>
+            <option value="avenir">À venir</option>
+          </select>
+          <button type="submit">Ajouter le parfum</button>
+        </form>
+
+        <div id="gestionParfums"></div>
+      </section>
+    <!-- LISTE VENTES -->
       <section class="admin-section">
         <h2>📋 Dernières ventes</h2>
         <div id="listeVentes"></div>
@@ -260,6 +290,69 @@
       coutsDefaut[key] = parseFloat(val);
       localStorage.setItem("jacyyy_couts_defaut", JSON.stringify(coutsDefaut));
     };
+  
+    // ---------- PARFUMS ----------
+    function getParfums() {
+      return JSON.parse(localStorage.getItem("jacyyy_parfums") || "[]");
+    }
+    function saveParfums(list) {
+      localStorage.setItem("jacyyy_parfums", JSON.stringify(list));
+    }
+
+    function afficherParfums() {
+      const parfums = getParfums();
+      document.getElementById("gestionParfums").innerHTML = parfums.length
+        ? parfums.map((p, i) => `
+            <div class="admin-item">
+              <strong>${p.nom}</strong> · ${p.prix.toLocaleString('fr-FR')} FCFA · 
+              <span class="statut statut-${p.statut}">${p.statut === "disponible" ? "✅ Disponible" : p.statut === "epuise" ? "⛔ Épuisé" : "⏳ À venir"}</span>
+              <div class="actions">
+                <button onclick="setStatut(${i}, 'disponible')">Disponible</button>
+                <button onclick="setStatut(${i}, 'epuise')">Épuisé</button>
+                <button onclick="setStatut(${i}, 'avenir')">À venir</button>
+                <button onclick="supprimerParfum(${i})">Supprimer</button>
+              </div>
+            </div>
+          `).join("")
+        : "<p>Aucun parfum ajouté.</p>";
+    }
+
+    window.setStatut = (i, statut) => {
+      const parfums = getParfums();
+      parfums[i].statut = statut;
+      saveParfums(parfums);
+      afficherParfums();
+    };
+
+    window.supprimerParfum = (i) => {
+      const parfums = getParfums();
+      parfums.splice(i, 1);
+      saveParfums(parfums);
+      afficherParfums();
+    };
+
+    document.getElementById("formParfum").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const parfums = getParfums();
+      parfums.push({
+        nom: document.getElementById("nomParfum").value,
+        desc: document.getElementById("descParfum").value,
+        prix: parseInt(document.getElementById("prixParfum").value),
+        cat: document.getElementById("catParfum").value,
+        statut: document.getElementById("statutParfum").value
+      });
+      saveParfums(parfums);
+      e.target.reset();
+      afficherParfums();
+    });
+
+    // Appel dans chargerAdmin
+    const _chargerAdmin = chargerAdmin;
+    chargerAdmin = function() {
+      _chargerAdmin();
+      afficherParfums();
+    };
+
   </script>
 </body>
 </html>

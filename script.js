@@ -29,12 +29,19 @@ function renderGrille() {
     .forEach(p => {
       const nbDansBox = box.filter(id => id === p.id).length;
       const card = document.createElement("div");
-      card.className = "cookie-card" + (p.dispo ? "" : " epuise");
-      const imgSrc = cookieDataURI(p.type);
+      card.className = "cookie-card" + (!p.dispo ? " epuise" : "");
+      const imgSrc = cookieDataURI(p.type || p.cat);
+
+      // Badge selon statut
+      let badge = "";
+      if (p.statut === "epuise") badge = '<span class="tag-epuise">Rupture</span>';
+      else if (p.statut === "avenir") badge = '<span class="tag-avenir">Bientôt</span>';
+      else if (p.nouveau) badge = '<span class="tag-nouveau">Nouveau</span>';
+
       card.innerHTML = `
-        ${p.nouveau ? '<span class="tag-nouveau">Nouveau</span>' : ''}
+        ${badge}
         <img class="cookie-img" src="${imgSrc}" alt="${p.nom}">
-        <span class="badge-ajout ${nbDansBox ? 'actif' : ''}">
+        <span class="badge-ajout ${nbDansBox ? 'actif' : ''}" ${!p.dispo ? 'style="opacity:0.3;cursor:not-allowed"' : ''}>
           ${p.dispo ? (nbDansBox || '+') : '✕'}
         </span>
         <h4>${p.nom}</h4>
@@ -177,3 +184,28 @@ if (grille) {
   renderGrille();
   renderBox();
 }
+
+// ---- Chargement des parfums depuis l'admin (localStorage) ----
+function chargerParfumsAdmin() {
+  const adminParfums = JSON.parse(localStorage.getItem("jacyyy_parfums") || "[]");
+  if (adminParfums.length === 0) return;
+
+  // On reconstruit PARFUMS à partir des parfums admin
+  PARFUMS = adminParfums.map((p, i) => ({
+    id: i + 1,
+    nom: p.nom,
+    desc: p.desc || "",
+    prix: p.prix,
+    cat: p.cat || "classique",
+    type: p.cat || "classique",
+    dispo: p.statut !== "epuise" && p.statut !== "avenir",
+    nouveau: p.statut === "avenir",
+    statut: p.statut || "disponible"
+  }));
+
+  if (typeof renderGrille === "function") renderGrille();
+  if (typeof renderBox === "function") renderBox();
+}
+
+// Appel au chargement
+chargerParfumsAdmin();

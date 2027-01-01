@@ -405,3 +405,23 @@ body {
   z-index: 1000 !important;
   box-shadow: 0 4px 12px rgba(139,41,66,.2) !important;
 }
+
+/* Badges statut */
+.tag-epuise, .tag-avenir {
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  z-index: 3;
+}
+.tag-epuise {
+  background: #f7d6d9;
+  color: #8B2942;
+}
+.tag-avenir {
+  background: #fff3cd;
+  color: #8a6d3b;
+}
