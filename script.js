@@ -40,7 +40,7 @@ function renderGrille() {
       const svgFallback = p.img;
       card.innerHTML = `
         ${p.nouveau ? '<span class="tag-nouveau">Nouveau</span>' : ''}
-        <img class="cookie-img" src="${svgFallback}" alt="${p.nom}">
+        <img class="cookie-img" src="${p.img}" alt="${p.nom}">
         <span class="badge-ajout ${nbDansBox ? 'actif' : ''}">
           ${p.dispo ? (nbDansBox || '+') : '✕'}
         </span>
