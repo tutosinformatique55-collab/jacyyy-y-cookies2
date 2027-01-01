@@ -112,3 +112,57 @@
   font-weight: 700;
   cursor: pointer;
 }
+
+/* Tableau de bord */
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.stat-carte {
+  background: #fff;
+  border: 1.5px solid #f0d6da;
+  border-radius: 14px;
+  padding: 14px;
+  text-align: center;
+  font-size: 13px;
+}
+.stat-carte span {
+  display: block;
+  color: #7a5a5e;
+  margin-bottom: 4px;
+}
+.stat-carte strong {
+  color: #8B2942;
+  font-size: 17px;
+}
+#formVente, #formDepense {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+#formVente input, #formDepense input {
+  padding: 10px;
+  border: 1.5px solid #f0d6da;
+  border-radius: 10px;
+  font-size: 13px;
+}
+#formVente button, #formDepense button {
+  background: #8B2942;
+  color: #fff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.admin-item button {
+  background: none;
+  border: none;
+  color: #8B2942;
+  cursor: pointer;
+  font-weight: 700;
+  margin-left: 8px;
+}

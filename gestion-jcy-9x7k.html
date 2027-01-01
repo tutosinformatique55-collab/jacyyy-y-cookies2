@@ -9,14 +9,20 @@
   <link rel="stylesheet" href="admin.css">
 </head>
 <body>
+
   <div class="fleurs-deco">
     <div class="fleur fleur--tl"></div>
     <div class="fleur fleur--tr"></div>
     <div class="fleur fleur--bl"></div>
     <div class="fleur fleur--br"></div>
   </div>
+
   <header class="header">
     <div class="logo">Jacyyy.y<span>Admin · ESTD 2026</span></div>
+    <nav class="nav">
+      <a href="index.html">Site</a>
+      <a href="gestion-jcy-9x7k.html" style="font-weight:700;color:var(--rose-fonce)">Admin</a>
+    </nav>
   </header>
 
   <main class="admin-page">
@@ -30,133 +36,181 @@
 
     <div id="adminPanel" style="display:none">
 
+      <!-- Tableau de bord -->
       <section class="admin-section">
-        <h2>📦 Commandes</h2>
-        <div id="listeCommandes">Chargement…</div>
+        <h2>📊 Tableau de bord</h2>
+        <div class="admin-stats" id="statsAdmin"></div>
       </section>
 
+      <!-- Ventes jour par jour -->
       <section class="admin-section">
-        <h2>🍪 Gestion des parfums</h2>
-        <form id="formParfum">
-          <input type="text" id="nomParfum" placeholder="Nom" required>
-          <input type="text" id="descParfum" placeholder="Description">
-          <input type="number" id="prixParfum" placeholder="Prix FCFA" required>
-          <select id="catParfum">
-            <option value="classique">Classique</option>
-            <option value="chocolat">Chocolaté</option>
-            <option value="fruite">Fruité</option>
-            <option value="gourmand">Gourmand</option>
-          </select>
-          <button type="submit">Ajouter</button>
+        <h2>📅 Ventes jour par jour</h2>
+        <form id="formVente">
+          <input type="date" id="dateVente" required>
+          <input type="number" id="nbCookies" placeholder="Cookies vendus" min="0">
+          <input type="number" id="nbBoissons" placeholder="Boissons vendues" min="0">
+          <input type="number" id="montantVente" placeholder="Montant gagné (FCFA)" min="0" required>
+          <button type="submit">Ajouter la vente</button>
         </form>
-        <div id="listeParfums">Chargement…</div>
+        <div id="listeVentes"></div>
       </section>
 
+      <!-- Calendrier dépenses -->
       <section class="admin-section">
-        <h2>📅 Bloquer des dates</h2>
-        <form id="formBloquer">
-          <input type="date" id="dateBloque" required>
-          <button type="submit">Bloquer</button>
+        <h2>📅 Calendrier des dépenses</h2>
+        <form id="formDepense">
+          <input type="date" id="dateDepense" required>
+          <input type="text" id="libelleDepense" placeholder="Libellé (ex: farine)" required>
+          <input type="number" id="montantDepense" placeholder="Montant (FCFA)" min="0" required>
+          <button type="submit">Ajouter la dépense</button>
         </form>
-        <div id="listeDatesBloquees">Chargement…</div>
+        <div id="listeDepenses"></div>
       </section>
+
+      <!-- Bénéfice par mois -->
+      <section class="admin-section">
+        <h2>📈 Bénéfice par mois</h2>
+        <div id="beneficeMois"></div>
+      </section>
+
+      <!-- Classement parfums -->
+      <section class="admin-section">
+        <h2>🏆 Classement des parfums les plus vendus</h2>
+        <div id="classementParfums"></div>
+      </section>
+
     </div>
   </main>
 
-  <script type="module">
-    import {
-      onCommandes, majStatutCommande,
-      onParfums, ajouterParfum, majParfum, supprimerParfum,
-      onDatesBloquees, bloquerDate, debloquerDate
-    } from "./firebase.js";
-
+  <script>
     const MDP = "Lomé@2007";
 
     document.getElementById("btnLogin").addEventListener("click", () => {
       if (document.getElementById("mdpAdmin").value === MDP) {
         document.getElementById("adminLogin").style.display = "none";
         document.getElementById("adminPanel").style.display = "block";
-        demarrer();
+        chargerAdmin();
       } else alert("Mot de passe incorrect");
     });
 
-    let parfumsCache = [];
-    let commandesCache = [];
-
-    function demarrer() {
-      // Commandes temps réel
-      onCommandes(cmds => {
-        commandesCache = cmds.sort((a,b) => (b.date || "").localeCompare(a.date || ""));
-        document.getElementById("listeCommandes").innerHTML = cmds.length
-          ? commandesCache.map(c => `
-            <div class="admin-item">
-              <strong>${c.num || c.id}</strong> · ${c.prenom} ${c.nom} · ${c.tel}<br>
-              📍 ${c.quartier}${c.rue ? ", " + c.rue : ""}${c.repere ? " (" + c.repere + ")" : ""}<br>
-              📅 ${c.date} (${c.creneau}) · ${Number(c.total).toLocaleString('fr-FR')} FCFA
-              <div class="statuts">
-                ${["recue","preparation","livraison","livree"].map(s => `
-                  <button class="statut-btn ${(c.statut||"recue")===s?'actif':''}" data-id="${c.id}" data-statut="${s}">${s}</button>
-                `).join("")}
-              </div>
-            </div>`).join("")
-          : "Aucune commande.";
-
-        document.querySelectorAll(".statut-btn").forEach(b => {
-          b.onclick = () => majStatutCommande(b.dataset.id, b.dataset.statut);
-        });
-      });
-
-      // Parfums temps réel
-      onParfums(list => {
-        parfumsCache = list.sort((a,b) => (a.ordre||99) - (b.ordre||99));
-        document.getElementById("listeParfums").innerHTML = parfumsCache.length
-          ? parfumsCache.map(p => `
-            <div class="admin-item">
-              <strong>${p.nom}</strong> · ${p.prix} FCFA · ${p.cat}
-              ${p.nouveau ? '<span class="badge-nouveau">Nouveau</span>' : ''}
-              ${!p.dispo ? '<span class="badge-epuise">Épuisé</span>' : ''}
-              <div class="actions">
-                <button onclick="toggleDispo('${p.id}', ${!p.dispo})">${!p.dispo ? "Remettre dispo" : "Marquer épuisé"}</button>
-                <button onclick="toggleNouveau('${p.id}', ${!p.nouveau})">${p.nouveau ? "Retirer nouveau" : "Marquer nouveau"}</button>
-                <button onclick="supprimer('${p.id}')">Supprimer</button>
-              </div>
-            </div>`).join("")
-          : "Aucun parfum.";
-      });
-
-      // Dates bloquées temps réel
-      onDatesBloquees(dates => {
-        document.getElementById("listeDatesBloquees").innerHTML = dates.length
-          ? dates.map(d => `<span class="date-tag">${d} <button onclick="debloquer('${d}')">✕</button></span>`).join("")
-          : "Aucune date bloquée.";
-      });
+    // ---------- VENTES ----------
+    function getVentes() {
+      return JSON.parse(localStorage.getItem("jacyyy_ventes") || "[]");
+    }
+    function saveVentes(v) {
+      localStorage.setItem("jacyyy_ventes", JSON.stringify(v));
     }
 
-    // Actions globales
-    window.toggleDispo = (id, val) => majParfum(id, { dispo: val });
-    window.toggleNouveau = (id, val) => majParfum(id, { nouveau: val });
-    window.supprimer = (id) => { if(confirm("Supprimer ce parfum ?")) supprimerParfum(id); };
-    window.debloquer = (d) => debloquerDate(d);
+    // ---------- DÉPENSES ----------
+    function getDepenses() {
+      return JSON.parse(localStorage.getItem("jacyyy_depenses") || "[]");
+    }
+    function saveDepenses(d) {
+      localStorage.setItem("jacyyy_depenses", JSON.stringify(d));
+    }
 
-    document.getElementById("formParfum").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      await ajouterParfum({
-        nom: nomParfum.value,
-        desc: descParfum.value,
-        prix: parseInt(prixParfum.value),
-        cat: catParfum.value,
-        type: "classique",
-        dispo: true,
-        nouveau: true,
-        ordre: parfumsCache.length + 1
+    // ---------- AFFICHAGE ----------
+    function chargerAdmin() {
+      const ventes = getVentes();
+      const depenses = getDepenses();
+
+      // Tableau de bord
+      const totalVentes = ventes.reduce((s, v) => s + Number(v.montant), 0);
+      const totalDepenses = depenses.reduce((s, d) => s + Number(d.montant), 0);
+      const benefice = totalVentes - totalDepenses;
+      document.getElementById("statsAdmin").innerHTML = `
+        <div class="stat-carte"><span>💰 CA total</span><strong>${totalVentes.toLocaleString('fr-FR')} FCFA</strong></div>
+        <div class="stat-carte"><span>💸 Dépenses totales</span><strong>${totalDepenses.toLocaleString('fr-FR')} FCFA</strong></div>
+        <div class="stat-carte"><span>📈 Bénéfice</span><strong>${benefice.toLocaleString('fr-FR')} FCFA</strong></div>
+      `;
+
+      // Liste ventes
+      document.getElementById("listeVentes").innerHTML = ventes.length
+        ? ventes.map(v => `<div class="admin-item">
+            <strong>${v.date}</strong> · ${v.nbCookies} cookies · ${v.nbBoissons} boissons · <strong>${Number(v.montant).toLocaleString('fr-FR')} FCFA</strong>
+            <button onclick="supprimerVente('${v.date}')">✕</button>
+          </div>`).join("")
+        : "<p>Aucune vente enregistrée.</p>";
+
+      // Liste dépenses
+      document.getElementById("listeDepenses").innerHTML = depenses.length
+        ? depenses.map(d => `<div class="admin-item">
+            <strong>${d.date}</strong> · ${d.libelle} · <strong>${Number(d.montant).toLocaleString('fr-FR')} FCFA</strong>
+            <button onclick="supprimerDepense('${d.date}', '${d.libelle}')">✕</button>
+          </div>`).join("")
+        : "<p>Aucune dépense enregistrée.</p>";
+
+      // Bénéfice par mois
+      const moisMap = {};
+      ventes.forEach(v => {
+        const m = v.date.slice(0, 7);
+        moisMap[m] = moisMap[m] || { ventes: 0, depenses: 0 };
+        moisMap[m].ventes += Number(v.montant);
       });
+      depenses.forEach(d => {
+        const m = d.date.slice(0, 7);
+        moisMap[m] = moisMap[m] || { ventes: 0, depenses: 0 };
+        moisMap[m].depenses += Number(d.montant);
+      });
+      document.getElementById("beneficeMois").innerHTML = Object.keys(moisMap).length
+        ? Object.entries(moisMap).sort().map(([mois, data]) => `
+            <div class="admin-item">
+              <strong>${mois}</strong> · CA : ${data.ventes.toLocaleString('fr-FR')} FCFA · Dépenses : ${data.depenses.toLocaleString('fr-FR')} FCFA · Bénéfice : <strong>${(data.ventes - data.depenses).toLocaleString('fr-FR')} FCFA</strong>
+            </div>`).join("")
+        : "<p>Aucune donnée.</p>";
+
+      // Classement parfums (depuis commandes localStorage)
+      const commandes = Object.keys(localStorage)
+        .filter(k => k.startsWith("jacyyy_commande_"))
+        .map(k => JSON.parse(localStorage.getItem(k)));
+      const parfumsCount = {};
+      commandes.forEach(c => {
+        if (c.box && Array.isArray(c.box)) {
+          c.box.forEach(id => parfumsCount[id] = (parfumsCount[id] || 0) + 1);
+        }
+      });
+      const parfumsNoms = {1:"Classique",2:"Chocolat au lait",3:"Bissap",4:"Caramel beurre salé",5:"Chocolat blanc",6:"Noix de coco",7:"Fruits rouges",8:"Trois chocolats",9:"Tout chocolat"};
+      const classement = Object.entries(parfumsCount)
+        .sort((a, b) => b[1] - a[1])
+        .map(([id, nb]) => `<div class="admin-item"><strong>${parfumsNoms[id] || "Parfum " + id}</strong> — ${nb} fois vendu</div>`)
+        .join("");
+      document.getElementById("classementParfums").innerHTML = classement || "<p>Aucune vente enregistrée.</p>";
+    }
+
+    window.supprimerVente = (date) => {
+      saveVentes(getVentes().filter(v => v.date !== date));
+      chargerAdmin();
+    };
+    window.supprimerDepense = (date, libelle) => {
+      saveDepenses(getDepenses().filter(d => !(d.date === date && d.libelle === libelle)));
+      chargerAdmin();
+    };
+
+    document.getElementById("formVente").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const ventes = getVentes();
+      ventes.push({
+        date: dateVente.value,
+        nbCookies: parseInt(nbCookies.value) || 0,
+        nbBoissons: parseInt(nbBoissons.value) || 0,
+        montant: parseFloat(montantVente.value)
+      });
+      saveVentes(ventes);
       e.target.reset();
+      chargerAdmin();
     });
 
-    document.getElementById("formBloquer").addEventListener("submit", async (e) => {
+    document.getElementById("formDepense").addEventListener("submit", (e) => {
       e.preventDefault();
-      await bloquerDate(dateBloque.value);
+      const depenses = getDepenses();
+      depenses.push({
+        date: dateDepense.value,
+        libelle: libelleDepense.value,
+        montant: parseFloat(montantDepense.value)
+      });
+      saveDepenses(depenses);
       e.target.reset();
+      chargerAdmin();
     });
   </script>
 </body>
