@@ -112,25 +112,33 @@
   
     // === Afficher les cookies dans la boîte ===
     const PARFUMS_IMG = {
-      1: "images/classique.png",
-      2: "images/chocolat-lait.png",
-      3: "images/bissap.png",
-      4: "images/caramel.png",
-      5: "images/chocolat-blanc.png",
-      6: "images/coco.png",
-      7: "images/fruits-rouges.png",
-      8: "images/trois-chocolats.png",
-      9: "images/tout-chocolat.png"
+      1: "./images/classique.png",
+      2: "./images/chocolat-lait.png",
+      3: "./images/bissap.png",
+      4: "./images/caramel.png",
+      5: "./images/chocolat-blanc.png",
+      6: "./images/coco.png",
+      7: "./images/fruits-rouges.png",
+      8: "./images/trois-chocolats.png",
+      9: "./images/tout-chocolat.png"
+    };
+
+    const PARFUMS_SVG = {
+      1: "classique", 2: "chocolat", 3: "bissap",
+      4: "caramel", 5: "chocolatBlanc", 6: "coco",
+      7: "fruits", 8: "trois", 9: "tout"
     };
 
     const grilleDiv = document.getElementById("boxFinalVisuel");
     if (grilleDiv) {
       grilleDiv.innerHTML = boxIds.map(id => {
         const img = PARFUMS_IMG[id] || "";
-        return `<div class="box-final-slot"><img src="${img}" alt=""></div>`;
+        const svg = cookieDataURI(PARFUMS_SVG[id] || "classique");
+        return `<div class="box-final-slot"><img src="${img}" alt="" onerror="this.src='${svg}'"></div>`;
       }).join("");
     }
 
   </script>
+<script src="cookies-svg.js"></script>
 </body>
 </html>
