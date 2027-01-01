@@ -1,14 +1,17 @@
-// ========== PARFUMS PAR DÉFAUT (secours) ==========
-let PARFUMS = [
-  { id: 1, nom: "Classique", desc: "Vanille, pépites fondantes", prix: 1500, cat: "classique", type: "classique", img: "images/classique.png", dispo: true, nouveau: false },
-  { id: 2, nom: "Chocolat au lait", desc: "Grosses pépites fondantes", prix: 1500, cat: "chocolat", type: "chocolat", img: "images/chocolat-lait.png", dispo: true, nouveau: false },
-  { id: 3, nom: "Bissap", desc: "Hibiscus, note acidulée", prix: 2000, cat: "fruite", type: "bissap", img: "images/bissap.png", dispo: true, nouveau: true },
-  { id: 4, nom: "Caramel beurre salé", desc: "Caramel fondant, fleur de sel", prix: 2000, cat: "gourmand", type: "caramel", img: "images/caramel.png", dispo: true, nouveau: false },
-  { id: 5, nom: "Chocolat blanc", desc: "Chocolat blanc, framboises", prix: 2000, cat: "chocolat", type: "chocolatBlanc", img: "images/chocolat-blanc.png", dispo: true, nouveau: false },
-  { id: 6, nom: "Noix de coco", desc: "Coco râpée, moelleux", prix: 1500, cat: "gourmand", type: "coco", img: "images/coco.png", dispo: true, nouveau: false },
-  { id: 7, nom: "Fruits rouges", desc: "Framboise, fraise", prix: 2000, cat: "fruite", type: "fruits", img: "images/fruits-rouges.png", dispo: true, nouveau: false },
-  { id: 8, nom: "Trois chocolats", desc: "Noir, lait, blanc", prix: 2000, cat: "chocolat", type: "trois", img: "images/trois-chocolats.png", dispo: true, nouveau: false },
-  { id: 9, nom: "Tout chocolat", desc: "Cacao intense", prix: 1500, cat: "chocolat", type: "tout", img: "images/tout-chocolat.png", dispo: true, nouveau: false },
+// ============================================
+// Jacyyy.y Cookies - Compose ta box (VRAIES PHOTOS)
+// ============================================
+
+const PARFUMS = [
+  { id: 1, nom: "Classique", desc: "Vanille, pépites fondantes", prix: 1500, cat: "classique", img: "images/classique.png", dispo: true, nouveau: false },
+  { id: 2, nom: "Chocolat au lait", desc: "Grosses pépites fondantes", prix: 1500, cat: "chocolat", img: "images/chocolat-lait.png", dispo: true, nouveau: false },
+  { id: 3, nom: "Bissap", desc: "Hibiscus, note acidulée", prix: 2000, cat: "fruite", img: "images/bissap.png", dispo: true, nouveau: true },
+  { id: 4, nom: "Caramel beurre salé", desc: "Caramel fondant, fleur de sel", prix: 2000, cat: "gourmand", img: "images/caramel.png", dispo: true, nouveau: false },
+  { id: 5, nom: "Chocolat blanc", desc: "Chocolat blanc, framboises", prix: 2000, cat: "chocolat", img: "images/chocolat-blanc.png", dispo: true, nouveau: false },
+  { id: 6, nom: "Noix de coco", desc: "Coco râpée, moelleux", prix: 1500, cat: "gourmand", img: "images/coco.png", dispo: true, nouveau: false },
+  { id: 7, nom: "Fruits rouges", desc: "Framboise, fraise", prix: 2000, cat: "fruite", img: "images/fruits-rouges.png", dispo: true, nouveau: false },
+  { id: 8, nom: "Trois chocolats", desc: "Noir, lait, blanc", prix: 2000, cat: "chocolat", img: "images/trois-chocolats.png", dispo: true, nouveau: false },
+  { id: 9, nom: "Tout chocolat", desc: "Cacao intense", prix: 1500, cat: "chocolat", img: "images/tout-chocolat.png", dispo: true, nouveau: false },
 ];
 
 let tailleBox = 6;
@@ -37,13 +40,9 @@ function renderGrille() {
       const nbDansBox = box.filter(id => id === p.id).length;
       const card = document.createElement("div");
       card.className = "cookie-card" + (p.dispo ? "" : " epuise");
-
-      // 👇 IMAGE RÉELLE si dispo, sinon SVG
-      const imgSrc = (p.img && p.img.trim() !== "") ? p.img : cookieDataURI(p.type);
-
       card.innerHTML = `
         ${p.nouveau ? '<span class="tag-nouveau">Nouveau</span>' : ''}
-        <img class="cookie-img" src="${imgSrc}" alt="${p.nom}" onerror="this.src='${cookieDataURI(p.type)}'">
+        <img class="cookie-img" src="${p.img}" alt="${p.nom}">
         <span class="badge-ajout ${nbDansBox ? 'actif' : ''}">
           ${p.dispo ? (nbDansBox || '+') : '✕'}
         </span>
@@ -51,7 +50,6 @@ function renderGrille() {
         <p class="desc">${p.desc}</p>
         <p class="prix">${p.prix.toLocaleString('fr-FR')} FCFA</p>
       `;
-
       card.querySelector(".cookie-img").addEventListener("click", (e) => {
         e.stopPropagation();
         window.location.href = `parfum.html?id=${p.id}`;
@@ -66,7 +64,6 @@ function renderGrille() {
         if (box.length >= tailleBox) return;
         ajouterCookie(p.id, card);
       });
-
       grille.appendChild(card);
     });
 }
@@ -110,8 +107,7 @@ function renderBox() {
     if (box[i]) {
       const p = PARFUMS.find(x => x.id === box[i]);
       if (p) {
-        const imgSrc = (p.img && p.img.trim() !== "") ? p.img : cookieDataURI(p.type);
-        slot.innerHTML = `<img src="${(p.img && p.img.trim() !== "") ? p.img : cookieDataURI(p.type)}" alt="" onerror="this.src='${cookieDataURI(p.type)}'">`;
+        slot.innerHTML = `<img src="${p.img}" alt="">`;
         slot.addEventListener("click", () => retirerCookie(i));
       }
     } else {
@@ -178,7 +174,6 @@ document.getElementById("btnVider")?.addEventListener("click", () => {
   renderBox();
 });
 
-// ========== BOUTON PANIER ==========
 document.addEventListener("DOMContentLoaded", () => {
   const b = document.getElementById("btnPanier");
   if (b) {
@@ -192,7 +187,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-// ========== AFFICHAGE IMMÉDIAT ==========
 if (grille) {
   renderGrille();
   renderBox();
