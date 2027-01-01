@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Laisser un avis · Jacyyy.y Cookies</title>
+  <title>Avis clients · Jacyyy.y Cookies</title>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Pacifico&family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="accueil.css">
@@ -17,8 +17,26 @@
     <div class="fleur fleur--br"></div>
   </div>
 
+  <header class="header">
+    <div class="logo">Jacyyy.y<span>Cookies · ESTD 2026</span></div>
+    <nav class="nav">
+      <a href="composer.html">Composer ma box</a>
+      <a href="produits.html">Produits</a>
+      <a href="evenements.html">Événements</a>
+      <a href="infos.html">Infos pratiques</a>
+      <a href="suivi.html">Suivi</a>
+      <a href="avis.html">Avis</a>
+      <a href="commande.html">Panier <span class="panier">0</span></a>
+    </nav>
+    <button class="burger">☰</button>
+  </header>
+
   <main class="avis-page">
-    <h1>Laissez votre avis 💕</h1>
+    <h1>Ce que disent nos clientes 💕</h1>
+
+    <div id="avisListe" class="avis-grille"></div>
+
+    <h2 style="margin-top:30px;">Laisser un avis</h2>
     <form id="formAvis">
       <label>Votre prénom *</label>
       <input type="text" id="nomAvis" required>
@@ -43,9 +61,29 @@
   </main>
 
   <script>
+    // Afficher les avis
+    function afficherAvis() {
+      const avis = JSON.parse(localStorage.getItem("jacyyy_avis") || "[]").filter(a => a.approuve);
+      const container = document.getElementById("avisListe");
+      if (avis.length === 0) {
+        container.innerHTML = "<p style='font-size:14px;color:#7a5a5e;text-align:center;'>Aucun avis pour l'instant.</p>";
+      } else {
+        container.innerHTML = avis.map(a => `
+          <div class="avis-carte">
+            ${a.photo ? `<img src="${a.photo}" alt="">` : ""}
+            <div class="etoiles">${"⭐".repeat(a.note)}</div>
+            <div class="nom">${a.nom}</div>
+            <div class="texte">${a.texte}</div>
+            <div class="date">${a.date}</div>
+          </div>
+        `).join("");
+      }
+    }
+    afficherAvis();
+
+    // Formulaire
     document.getElementById("formAvis").addEventListener("submit", (e) => {
       e.preventDefault();
-
       const file = document.getElementById("photoAvis").files[0];
       const publier = (photoBase64) => {
         const avis = JSON.parse(localStorage.getItem("jacyyy_avis") || "[]");
@@ -58,9 +96,9 @@
           approuve: true
         });
         localStorage.setItem("jacyyy_avis", JSON.stringify(avis));
-        window.location.href = "index.html";
+        afficherAvis();
+        e.target.reset();
       };
-
       if (file) {
         const reader = new FileReader();
         reader.onload = () => publier(reader.result);
