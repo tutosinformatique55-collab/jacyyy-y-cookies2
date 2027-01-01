@@ -1,7 +1,4 @@
-// ============================================
-// Jacyyy.y Cookies - Compose ta box (VRAIES PHOTOS)
-// ============================================
-
+// ========== PARFUMS AVEC VRAIES PHOTOS ==========
 const PARFUMS = [
   { id: 1, nom: "Classique", desc: "Vanille, pépites fondantes", prix: 1500, cat: "classique", img: "images/classique.png", dispo: true, nouveau: false },
   { id: 2, nom: "Chocolat au lait", desc: "Grosses pépites fondantes", prix: 1500, cat: "chocolat", img: "images/chocolat-lait.png", dispo: true, nouveau: false },
