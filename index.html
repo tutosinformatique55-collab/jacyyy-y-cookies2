@@ -26,55 +26,5 @@
     </div>
   </main>
 
-  
-
-  
-
-
-  <button id="btnSon" class="btn-son" title="Activer le son">🔇</button>
-  <script>
-    // Son généré directement (Web Audio API, pas de fichier)
-    let audioCtx = null;
-    let oscillateur = null;
-    let gainNode = null;
-    let actif = false;
-
-    function demarrerSon() {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      oscillateur = audioCtx.createOscillator();
-      gainNode = audioCtx.createGain();
-      oscillateur.type = "sine";
-      oscillateur.frequency.value = 220; // La3, note douce
-      gainNode.gain.value = 0.05; // très doux
-      oscillateur.connect(gainNode);
-      gainNode.connect(audioCtx.destination);
-      oscillateur.start();
-    }
-
-    function arreterSon() {
-      if (oscillateur) {
-        oscillateur.stop();
-        oscillateur.disconnect();
-        oscillateur = null;
-      }
-    }
-
-    const btnSon = document.getElementById("btnSon");
-    btnSon.addEventListener("click", () => {
-      actif = !actif;
-      if (actif) {
-        demarrerSon();
-        btnSon.textContent = "🔊";
-      } else {
-        arreterSon();
-        btnSon.textContent = "🔇";
-      }
-    });
-
-    window.addEventListener("beforeunload", arreterSon);
-  </script>
-
 </body>
 </html>

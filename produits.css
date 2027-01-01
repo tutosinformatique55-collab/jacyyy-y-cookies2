@@ -7,10 +7,10 @@
   text-align: center;
 }
 .produits-page h1 {
-  font-family: var(--police-titre);
+  font-family: 'Fraunces', Georgia, serif;
   font-weight: 900;
   font-size: clamp(32px, 4.5vw, 48px);
-  color: var(--rose-fonce);
+  color: #8B2942;
 }
 .produits-page .sous-titre {
   color: #7a5a5e;
@@ -22,18 +22,31 @@
   gap: 24px;
 }
 .produit-card {
-  background: var(--rose-pale);
-  border: 2px solid var(--rose-fonce);
-  border-radius: 20px;
-  padding: 24px;
+  background: #FDF2F4;
+  border: 2px solid #8B2942;
+  border-radius: 22px;
+  padding: 28px 20px;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.produit-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(139,41,66,.18);
 }
 .produit-img {
-  font-size: 60px;
-  margin-bottom: 10px;
+  width: 140px;
+  height: 140px;
+  object-fit: contain;
+  margin: 0 auto 14px;
+  display: block;
+  animation: rotationDouce 25s linear infinite;
+}
+@keyframes rotationDouce {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 .produit-card h3 {
-  font-family: var(--police-titre);
-  color: var(--rose-fonce);
+  font-family: 'Fraunces', Georgia, serif;
+  color: #8B2942;
   font-size: 18px;
 }
 .produit-card p {
@@ -42,37 +55,9 @@
   margin: 6px 0;
 }
 .produit-card strong {
-  color: var(--rose-fonce);
+  color: #8B2942;
+  font-size: 15px;
 }
 @media (max-width: 800px) {
   .produits-grille { grid-template-columns: 1fr; }
-}
-
-/* Images produits */
-.produit-img {
-  width: 140px;
-  height: 140px;
-  object-fit: contain;
-  margin: 0 auto 14px;
-  display: block;
-  filter: drop-shadow(0 8px 16px rgba(139,41,66,.25));
-}
-
-/* Images produits */
-.produit-img {
-  width: 140px;
-  height: 140px;
-  object-fit: contain;
-  margin: 0 auto 14px;
-  display: block;
-  filter: drop-shadow(0 8px 16px rgba(139,41,66,.25));
-}
-
-/* Rotation fluide des cookies */
-.produit-img {
-  animation: rotationDouce 20s linear infinite;
-}
-@keyframes rotationDouce {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
 }
