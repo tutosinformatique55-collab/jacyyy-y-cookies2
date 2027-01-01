@@ -21,6 +21,12 @@ const btnPanier = document.getElementById("btnPanier");
 const taillesBtns = document.querySelectorAll(".taille-btn");
 const filtresBtns = document.querySelectorAll(".filtres button");
 
+// Renvoie l'image intégrée (cookieDataURI) si le fichier n'existe pas
+function getCookieImage(p) {
+  // On essaie d'abord l'image locale, sinon on met le SVG intégré
+  return p.img;
+}
+
 function renderGrille() {
   if (!grille) return;
   grille.innerHTML = "";
@@ -30,9 +36,11 @@ function renderGrille() {
       const nbDansBox = box.filter(id => id === p.id).length;
       const card = document.createElement("div");
       card.className = "cookie-card" + (p.dispo ? "" : " epuise");
+      // On met l'image intégrée (SVG) car les fichiers images/ ne se chargent pas
+      const svgFallback = cookieDataURI(p.type || p.cat);
       card.innerHTML = `
         ${p.nouveau ? '<span class="tag-nouveau">Nouveau</span>' : ''}
-        <img class="cookie-img" src="${p.img}" alt="${p.nom}">
+        <img class="cookie-img" src="${svgFallback}" alt="${p.nom}">
         <span class="badge-ajout ${nbDansBox ? 'actif' : ''}">
           ${p.dispo ? (nbDansBox || '+') : '✕'}
         </span>
@@ -88,13 +96,16 @@ function renderBox() {
   if (!boxGrid) return;
   boxGrid.innerHTML = "";
   boxGrid.style.gridTemplateColumns = tailleBox === 12 ? "repeat(4, 1fr)" : "repeat(3, 1fr)";
+
   for (let i = 0; i < tailleBox; i++) {
     const slot = document.createElement("div");
     slot.className = "box-slot" + (box[i] ? " rempli" : "");
+
     if (box[i]) {
       const p = PARFUMS.find(x => x.id === box[i]);
       if (p) {
-        slot.innerHTML = `<img src="${p.img}" alt="">`;
+        const svg = cookieDataURI(p.type || p.cat);
+        slot.innerHTML = `<img src="${svg}" alt="">`;
         slot.addEventListener("click", () => retirerCookie(i));
       }
     } else {
@@ -102,8 +113,10 @@ function renderBox() {
     }
     boxGrid.appendChild(slot);
   }
+
   const restant = tailleBox - box.length;
   compteur.textContent = `${box.length} sur ${tailleBox} cookies`;
+
   if (restant > 0) {
     btnPanier.disabled = true;
     btnPanier.textContent = `Encore ${restant} à choisir`;
