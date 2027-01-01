@@ -1,13 +1,13 @@
 const PARFUMS = [
-  { id: 1, nom: "Classique", desc: "Vanille, pépites fondantes", prix: 1500, cat: "classique", img: "images/classique.png", dispo: true, nouveau: false },
-  { id: 2, nom: "Chocolat au lait", desc: "Grosses pépites fondantes", prix: 1500, cat: "chocolat", img: "images/chocolat-lait.png", dispo: true, nouveau: false },
-  { id: 3, nom: "Bissap", desc: "Hibiscus, note acidulée", prix: 2000, cat: "fruite", img: "images/bissap.png", dispo: true, nouveau: true },
-  { id: 4, nom: "Caramel beurre salé", desc: "Caramel fondant, fleur de sel", prix: 2000, cat: "gourmand", img: "images/caramel.png", dispo: true, nouveau: false },
-  { id: 5, nom: "Chocolat blanc", desc: "Chocolat blanc, framboises", prix: 2000, cat: "chocolat", img: "images/chocolat-blanc.png", dispo: true, nouveau: false },
-  { id: 6, nom: "Noix de coco", desc: "Coco râpée, moelleux", prix: 1500, cat: "gourmand", img: "images/coco.png", dispo: true, nouveau: false },
-  { id: 7, nom: "Fruits rouges", desc: "Framboise, fraise", prix: 2000, cat: "fruite", img: "images/fruits-rouges.png", dispo: true, nouveau: false },
-  { id: 8, nom: "Trois chocolats", desc: "Noir, lait, blanc", prix: 2000, cat: "chocolat", img: "images/trois-chocolats.png", dispo: true, nouveau: false },
-  { id: 9, nom: "Tout chocolat", desc: "Cacao intense", prix: 1500, cat: "chocolat", img: "images/tout-chocolat.png", dispo: true, nouveau: false },
+  { id: 1, nom: "Classique", desc: "Vanille, pépites fondantes", prix: 1500, cat: "classique", type: "classique", dispo: true, nouveau: false },
+  { id: 2, nom: "Chocolat au lait", desc: "Grosses pépites fondantes", prix: 1500, cat: "chocolat", type: "chocolat", dispo: true, nouveau: false },
+  { id: 3, nom: "Bissap", desc: "Hibiscus, note acidulée", prix: 2000, cat: "fruite", type: "bissap", dispo: true, nouveau: true },
+  { id: 4, nom: "Caramel beurre salé", desc: "Caramel fondant, fleur de sel", prix: 2000, cat: "gourmand", type: "caramel", dispo: true, nouveau: false },
+  { id: 5, nom: "Chocolat blanc", desc: "Chocolat blanc, framboises", prix: 2000, cat: "chocolat", type: "chocolatBlanc", dispo: true, nouveau: false },
+  { id: 6, nom: "Noix de coco", desc: "Coco râpée, moelleux", prix: 1500, cat: "gourmand", type: "coco", dispo: true, nouveau: false },
+  { id: 7, nom: "Fruits rouges", desc: "Framboise, fraise", prix: 2000, cat: "fruite", type: "fruits", dispo: true, nouveau: false },
+  { id: 8, nom: "Trois chocolats", desc: "Noir, lait, blanc", prix: 2000, cat: "chocolat", type: "trois", dispo: true, nouveau: false },
+  { id: 9, nom: "Tout chocolat", desc: "Cacao intense", prix: 1500, cat: "chocolat", type: "tout", dispo: true, nouveau: false },
 ];
 
 let tailleBox = 6;
@@ -21,12 +21,6 @@ const btnPanier = document.getElementById("btnPanier");
 const taillesBtns = document.querySelectorAll(".taille-btn");
 const filtresBtns = document.querySelectorAll(".filtres button");
 
-// Renvoie l'image intégrée (cookieDataURI) si le fichier n'existe pas
-function getCookieImage(p) {
-  // On essaie d'abord l'image locale, sinon on met le SVG intégré
-  return p.img;
-}
-
 function renderGrille() {
   if (!grille) return;
   grille.innerHTML = "";
@@ -36,11 +30,10 @@ function renderGrille() {
       const nbDansBox = box.filter(id => id === p.id).length;
       const card = document.createElement("div");
       card.className = "cookie-card" + (p.dispo ? "" : " epuise");
-      // On met l'image intégrée (SVG) car les fichiers images/ ne se chargent pas
-      const svgFallback = cookieDataURI(p.type || p.cat);
+      const imgSrc = cookieDataURI(p.type);
       card.innerHTML = `
         ${p.nouveau ? '<span class="tag-nouveau">Nouveau</span>' : ''}
-        <img class="cookie-img" src="${cookieDataURI(p.type || p.cat)}" alt="${p.nom}">
+        <img class="cookie-img" src="${imgSrc}" alt="${p.nom}">
         <span class="badge-ajout ${nbDansBox ? 'actif' : ''}">
           ${p.dispo ? (nbDansBox || '+') : '✕'}
         </span>
@@ -70,6 +63,7 @@ function ajouterCookie(id, cardEl) {
   box.push(id);
   renderGrille();
   renderBox();
+
   const img = cardEl.querySelector(".cookie-img");
   const start = img.getBoundingClientRect();
   const slot = boxGrid.querySelectorAll(".box-slot")[box.length - 1];
@@ -104,8 +98,7 @@ function renderBox() {
     if (box[i]) {
       const p = PARFUMS.find(x => x.id === box[i]);
       if (p) {
-        const svg = cookieDataURI(p.type || p.cat);
-        slot.innerHTML = `<img src="${cookieDataURI(p.type || p.cat)}" alt="">`;
+        slot.innerHTML = `<img src="${cookieDataURI(p.type)}" alt="">`;
         slot.addEventListener("click", () => retirerCookie(i));
       }
     } else {
