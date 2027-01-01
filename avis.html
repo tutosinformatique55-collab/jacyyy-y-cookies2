@@ -63,7 +63,7 @@
   <script>
     // Afficher les avis
     function afficherAvis() {
-      const avis = JSON.parse(localStorage.getItem("jacyyy_avis") || "[]").filter(a => a.approuve);
+      const avis = JSON.parse(localStorage.getItem("jacyyy_avis") || "[]").filter(a => a.approuve === true);
       const container = document.getElementById("avisListe");
       if (avis.length === 0) {
         container.innerHTML = "<p style='font-size:14px;color:#7a5a5e;text-align:center;'>Aucun avis pour l'instant.</p>";

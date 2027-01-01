@@ -270,6 +270,69 @@
     }
 
     window.supprimerVente = (i) => { const v = getVentes(); v.splice(i, 1); saveVentes(v); chargerAdmin(); };
+  
+    // ---------- AVIS CLIENTS ----------
+    function getAvis() {
+      return JSON.parse(localStorage.getItem("jacyyy_avis") || "[]");
+    }
+    function saveAvis(v) {
+      localStorage.setItem("jacyyy_avis", JSON.stringify(v));
+    }
+
+    function afficherAvisAdmin() {
+      const avis = getAvis();
+      const container = document.getElementById("avisAdmin");
+      if (!container) return;
+
+      if (avis.length === 0) {
+        container.innerHTML = "<p>Aucun avis pour l'instant.</p>";
+        return;
+      }
+
+      container.innerHTML = avis.map((a, i) => `
+        <div class="admin-item">
+          <strong>${a.nom}</strong> · ${"⭐".repeat(a.note)} · <em>${a.date}</em>
+          <span class="statut ${a.approuve ? 'statut-disponible' : 'statut-avenir'}">${a.approuve ? "✅ Publié" : "⏳ En attente"}</span>
+          <p style="font-size:12px; margin:6px 0;">${a.texte}</p>
+          ${a.photo ? `<img src="${a.photo}" style="max-width:100px; border-radius:8px;">` : ""}
+          <div class="actions">
+            ${!a.approuve ? `<button onclick="approuverAvis(${i})">Approuver</button>` : ""}
+            <button onclick="refuserAvis(${i})">Refuser</button>
+            <button onclick="supprimerAvis(${i})">Supprimer</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.approuverAvis = (i) => {
+      const avis = getAvis();
+      avis[i].approuve = true;
+      saveAvis(avis);
+      afficherAvisAdmin();
+    };
+    window.refuserAvis = (i) => {
+      const avis = getAvis();
+      avis[i].approuve = false;
+      saveAvis(avis);
+      afficherAvisAdmin();
+    };
+    window.supprimerAvis = (i) => {
+      if (!confirm("Supprimer cet avis ?")) return;
+      const avis = getAvis();
+      avis.splice(i, 1);
+      saveAvis(avis);
+      afficherAvisAdmin();
+    };
+
+    // Appel dans chargerAdmin
+    if (typeof chargerAdmin === "function") {
+      const _oldChargerAdmin = chargerAdmin;
+      chargerAdmin = function() {
+        _oldChargerAdmin();
+        afficherAvisAdmin();
+      };
+    }
+
   </script>
 </body>
 </html>
