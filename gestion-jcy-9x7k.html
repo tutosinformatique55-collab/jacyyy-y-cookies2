@@ -36,103 +36,70 @@
 
     <div id="adminPanel" style="display:none">
 
-      <!-- SAISIE VENTE -->
       <section class="admin-section">
-        <h2>📝 Saisir une vente</h2>
-        <form id="formVente">
-          <label>Date</label>
-          <input type="date" id="dateVente" required>
-
-          <label>Catégorie</label>
-          <select id="categorie" required>
-            <option value="">Choisir…</option>
-            <option value="cookies">Cookies</option>
-            <option value="boissons">Boissons</option>
-          </select>
-
-          <label>Produit</label>
-          <select id="produit" required>
-            <option value="">Choisir…</option>
-          </select>
-
-          <label>Quantité</label>
-          <input type="number" id="quantite" min="1" required>
-
-          <label>Prix unitaire (FCFA)</label>
-          <input type="number" id="prixUnitaire" min="0" required>
-
-          <label>Coût unitaire (FCFA)</label>
-          <input type="number" id="coutUnitaire" min="0" required>
-
-          <button type="submit">Ajouter la vente</button>
-        </form>
+        <h2>📦 Commandes du jour</h2>
+        <div id="listeCommandes"></div>
       </section>
 
-      <!-- BILAN DES 4 BLOCS -->
-      <section class="admin-section">
-        <h2>📊 Bilan global (tous les temps)</h2>
-        <div class="blocs-grille" id="bilanGlobal"></div>
-      </section>
-
-      <!-- BILAN 3 MOIS -->
-      <section class="admin-section">
-        <h2>📈 Bilan 3 mois glissants</h2>
-        <div class="blocs-grille" id="bilan3Mois"></div>
-      </section>
-
-      
-      <!-- Gestion des parfums (statuts) -->
       <section class="admin-section">
         <h2>🍪 Gestion des parfums</h2>
-
         <form id="formParfum">
-          <label>Nom</label>
-          <input type="text" id="nomParfum" required>
-          <label>Description</label>
-          <input type="text" id="descParfum">
-          <label>Prix (FCFA)</label>
-          <input type="number" id="prixParfum" required>
-          <label>Catégorie</label>
+          <input type="text" id="nomParfum" placeholder="Nom" required>
+          <input type="text" id="descParfum" placeholder="Description">
+          <input type="number" id="prixParfum" placeholder="Prix (FCFA)" required>
           <select id="catParfum">
             <option value="classique">Classique</option>
             <option value="chocolat">Chocolaté</option>
             <option value="fruite">Fruité</option>
             <option value="gourmand">Gourmand</option>
           </select>
-          <label>Statut</label>
           <select id="statutParfum">
             <option value="disponible">Disponible</option>
             <option value="epuise">Épuisé</option>
             <option value="avenir">À venir</option>
           </select>
-          <button type="submit">Ajouter le parfum</button>
+          <button type="submit">Ajouter</button>
         </form>
-
         <div id="gestionParfums"></div>
       </section>
-    
-      <!-- Stock du jour -->
+
       <section class="admin-section">
         <h2>📦 Stock du jour</h2>
-        <p style="font-size:12px;color:#7a5a5e;margin-bottom:10px;">Définissez le nombre de cookies disponibles aujourd'hui. À 0, le parfum passe en "Épuisé" automatiquement.</p>
         <div id="stockJour"></div>
       </section>
-    
-      <!-- Avis clients -->
+
       <section class="admin-section">
-        <h2>🌟 Avis clients à valider</h2>
-        <div id="gestionAvis"></div>
+        <h2>📝 Saisir une vente</h2>
+        <form id="formVente">
+          <input type="date" id="dateVente" required>
+          <select id="categorie" required>
+            <option value="">Catégorie…</option>
+            <option value="cookies">Cookies</option>
+            <option value="boissons">Boissons</option>
+          </select>
+          <select id="produit" required>
+            <option value="">Produit…</option>
+          </select>
+          <input type="number" id="quantite" placeholder="Quantité" min="1" required>
+          <input type="number" id="prixUnitaire" placeholder="Prix unitaire" required>
+          <input type="number" id="coutUnitaire" placeholder="Coût unitaire" required>
+          <button type="submit">Ajouter la vente</button>
+        </form>
       </section>
-    <!-- LISTE VENTES -->
+
+      <section class="admin-section">
+        <h2>📊 Bilan global</h2>
+        <div class="blocs-grille" id="bilanGlobal"></div>
+      </section>
+
+      <section class="admin-section">
+        <h2>📈 Bilan 3 mois glissants</h2>
+        <div class="blocs-grille" id="bilan3Mois"></div>
+      </section>
+
       <section class="admin-section">
         <h2>📋 Dernières ventes</h2>
         <div id="listeVentes"></div>
-      </section>
-
-      <!-- COÛTS UNITAIRES PAR DÉFAUT -->
-      <section class="admin-section">
-        <h2>⚙️ Coûts unitaires par défaut</h2>
-        <div id="coutsParDefaut"></div>
       </section>
 
     </div>
@@ -141,53 +108,106 @@
   <script>
     const MDP = "Lomé@2007";
 
-    const PRODUITS = {
-      cookies: {
-        "1500": { nom: "Cookies — 1 500 FCFA", prix: 1500, cout: 500 },
-        "2000": { nom: "Cookies — 2 000 FCFA", prix: 2000, cout: 700 }
-      },
-      boissons: {
-        "lait": { nom: "Lait", prix: 1500, cout: 500 },
-        "bissap": { nom: "Bissap", prix: 1000, cout: 400 }
+    // ---------- LOGIN ----------
+    document.getElementById("btnLogin").addEventListener("click", () => {
+      if (document.getElementById("mdpAdmin").value === MDP) {
+        document.getElementById("adminLogin").style.display = "none";
+        document.getElementById("adminPanel").style.display = "block";
+        chargerAdmin();
+      } else {
+        alert("Mot de passe incorrect");
       }
-    };
+    });
 
-    let coutsDefaut = JSON.parse(localStorage.getItem("jacyyy_couts_defaut") || JSON.stringify({ "1500": 500, "2000": 700, "lait": 400, "bissap": 400 }));
+    // ---------- STOCKAGE ----------
+    function getParfums() { return JSON.parse(localStorage.getItem("jacyyy_parfums") || "[]"); }
+    function saveParfums(v) { localStorage.setItem("jacyyy_parfums", JSON.stringify(v)); }
+
+    function getStock() { return JSON.parse(localStorage.getItem("jacyyy_stock_jour") || "{}"); }
+    function saveStock(v) { localStorage.setItem("jacyyy_stock_jour", JSON.stringify(v)); }
 
     function getVentes() { return JSON.parse(localStorage.getItem("jacyyy_ventes") || "[]"); }
     function saveVentes(v) { localStorage.setItem("jacyyy_ventes", JSON.stringify(v)); }
 
-    
+    // ---------- PARFUMS ----------
+    function afficherParfums() {
+      const parfums = getParfums();
+      document.getElementById("gestionParfums").innerHTML = parfums.length
+        ? parfums.map((p, i) => `
+            <div class="admin-item">
+              <strong>${p.nom}</strong> · ${p.prix} FCFA · ${p.statut}
+              <div class="actions">
+                <button onclick="setStatut(${i}, 'disponible')">Disponible</button>
+                <button onclick="setStatut(${i}, 'epuise')">Épuisé</button>
+                <button onclick="setStatut(${i}, 'avenir')">À venir</button>
+                <button onclick="supprimerParfum(${i})">Supprimer</button>
+              </div>
+            </div>`).join("")
+        : "<p>Aucun parfum.</p>";
+    }
+    window.setStatut = (i, s) => { const p = getParfums(); p[i].statut = s; saveParfums(p); afficherParfums(); };
+    window.supprimerParfum = (i) => { const p = getParfums(); p.splice(i, 1); saveParfums(p); afficherParfums(); };
 
-    // Met à jour la liste des produits selon la catégorie
+    document.getElementById("formParfum").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const p = getParfums();
+      p.push({
+        nom: document.getElementById("nomParfum").value,
+        desc: document.getElementById("descParfum").value,
+        prix: parseInt(document.getElementById("prixParfum").value),
+        cat: document.getElementById("catParfum").value,
+        statut: document.getElementById("statutParfum").value
+      });
+      saveParfums(p);
+      e.target.reset();
+      afficherParfums();
+      afficherStock();
+    });
+
+    // ---------- STOCK ----------
+    function afficherStock() {
+      const parfums = getParfums();
+      const stock = getStock();
+      document.getElementById("stockJour").innerHTML = parfums.length
+        ? parfums.map((p, i) => `
+            <div class="admin-item">
+              <strong>${p.nom}</strong>
+              <input type="number" min="0" value="${stock[i] || 0}" onchange="majStock(${i}, this.value)" style="width:70px;">
+            </div>`).join("")
+        : "<p>Aucun parfum. Ajoutez-en dans la section Gestion des parfums.</p>";
+    }
+    window.majStock = (i, v) => { const s = getStock(); s[i] = parseInt(v) || 0; saveStock(s); afficherStock(); };
+
+    // ---------- VENTES ----------
+    const PRODUITS = {
+      cookies: { "1500": { nom: "Cookies — 1 500 FCFA", prix: 1500, cout: 500 }, "2000": { nom: "Cookies — 2 000 FCFA", prix: 2000, cout: 700 } },
+      boissons: { "lait": { nom: "Lait", prix: 1500, cout: 500 }, "bissap": { nom: "Bissap", prix: 1000, cout: 400 } }
+    };
+
     document.getElementById("categorie").addEventListener("change", (e) => {
-      const cat = e.target.value;
       const select = document.getElementById("produit");
-      select.innerHTML = '<option value="">Choisir…</option>';
+      select.innerHTML = '<option value="">Produit…</option>';
+      const cat = e.target.value;
       if (cat === "cookies") {
-        select.innerHTML += '<option value="1500">Cookies — 1 500 FCFA</option>';
-        select.innerHTML += '<option value="2000">Cookies — 2 000 FCFA</option>';
+        select.innerHTML += '<option value="1500">Cookies — 1 500 FCFA</option><option value="2000">Cookies — 2 000 FCFA</option>';
       } else if (cat === "boissons") {
-        select.innerHTML += '<option value="lait">Lait</option>';
-        select.innerHTML += '<option value="bissap">Bissap</option>';
+        select.innerHTML += '<option value="lait">Lait</option><option value="bissap">Bissap</option>';
       }
     });
 
-    // Pré-remplit prix et coût unitaire selon le produit
     document.getElementById("produit").addEventListener("change", (e) => {
-      const val = e.target.value;
       const cat = document.getElementById("categorie").value;
-      if (!val) return;
+      const val = e.target.value;
+      if (!val || !PRODUITS[cat]) return;
       const p = PRODUITS[cat][val];
       document.getElementById("prixUnitaire").value = p.prix;
-      document.getElementById("coutUnitaire").value = coutsDefaut[val] || p.cout;
+      document.getElementById("coutUnitaire").value = p.cout;
     });
 
-    // Ajouter une vente
     document.getElementById("formVente").addEventListener("submit", (e) => {
       e.preventDefault();
-      const ventes = getVentes();
-      ventes.push({
+      const v = getVentes();
+      v.push({
         date: document.getElementById("dateVente").value,
         categorie: document.getElementById("categorie").value,
         produit: document.getElementById("produit").value,
@@ -195,286 +215,61 @@
         prixUnitaire: parseFloat(document.getElementById("prixUnitaire").value),
         coutUnitaire: parseFloat(document.getElementById("coutUnitaire").value)
       });
-      saveVentes(ventes);
+      saveVentes(v);
       e.target.reset();
-      document.getElementById("produit").innerHTML = '<option value="">Choisir…</option>';
+      document.getElementById("produit").innerHTML = '<option value="">Produit…</option>';
       chargerAdmin();
     });
 
-    // Calcule le bilan pour une période
     function calculerBilan(ventes, debut, fin) {
-      const bilan = {
+      const b = {
         "cookies_1500": { nom: "Cookies — 1 500 FCFA", quantite: 0, ca: 0, cout: 0, benefice: 0 },
         "cookies_2000": { nom: "Cookies — 2 000 FCFA", quantite: 0, ca: 0, cout: 0, benefice: 0 },
         "lait": { nom: "Lait — 1 500 FCFA", quantite: 0, ca: 0, cout: 0, benefice: 0 },
         "bissap": { nom: "Bissap — 1 000 FCFA", quantite: 0, ca: 0, cout: 0, benefice: 0 }
       };
-
       ventes.forEach(v => {
         if (debut && v.date < debut) return;
         if (fin && v.date > fin) return;
-        let key;
-        if (v.categorie === "cookies") key = "cookies_" + v.produit;
-        else key = v.produit;
-
-        if (!bilan[key]) return;
-        bilan[key].quantite += v.quantite;
-        bilan[key].ca += v.quantite * v.prixUnitaire;
-        bilan[key].cout += v.quantite * v.coutUnitaire;
-        bilan[key].benefice += v.quantite * (v.prixUnitaire - v.coutUnitaire);
+        const key = v.categorie === "cookies" ? "cookies_" + v.produit : v.produit;
+        if (!b[key]) return;
+        b[key].quantite += v.quantite;
+        b[key].ca += v.quantite * v.prixUnitaire;
+        b[key].cout += v.quantite * v.coutUnitaire;
+        b[key].benefice += v.quantite * (v.prixUnitaire - v.coutUnitaire);
       });
-
-      return bilan;
+      return b;
     }
 
-    // Décision visuelle
-    function decision(bloc) {
-      if (bloc.quantite === 0) return { label: "—", classe: "neutre" };
-      const marge = bloc.benefice / bloc.ca;
-      if (marge >= 0.3) return { label: "✅ Rentable — Continuer", classe: "rentable" };
-      if (marge >= 0.1) return { label: "⚠️ Faible — À surveiller", classe: "faible" };
-      return { label: "❌ À arrêter", classe: "arreter" };
-    }
-
-    function afficherBilan(bilan, containerId) {
-      const container = document.getElementById(containerId);
-      container.innerHTML = Object.values(bilan).map(bloc => {
-        const dec = decision(bloc);
-        return `
-          <div class="bloc-carte">
-            <h3>${bloc.nom}</h3>
-            <p>Quantité : <strong>${bloc.quantite}</strong></p>
-            <p>CA : <strong>${bloc.ca.toLocaleString('fr-FR')} FCFA</strong></p>
-            <p>Coût total : <strong>${bloc.cout.toLocaleString('fr-FR')} FCFA</strong></p>
-            <p>Bénéfice net : <strong>${bloc.benefice.toLocaleString('fr-FR')} FCFA</strong></p>
-            <p class="decision ${dec.classe}">${dec.label}</p>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function chargerAdmin() {
-      const ventes = getVentes();
-
-      // Bilan global
-      const bilanGlobal = calculerBilan(ventes, null, null);
-      afficherBilan(bilanGlobal, "bilanGlobal");
-
-      // Bilan 3 mois
-      const aujourdhui = new Date();
-      const ilYa3Mois = new Date();
-      ilYa3Mois.setMonth(aujourdhui.getMonth() - 3);
-      const debut = ilYa3Mois.toISOString().slice(0, 10);
-      const bilan3Mois = calculerBilan(ventes, debut, null);
-      afficherBilan(bilan3Mois, "bilan3Mois");
-
-      // Liste ventes (10 dernières)
-      const last10 = ventes.slice(-10).reverse();
-      document.getElementById("listeVentes").innerHTML = last10.length
-        ? last10.map((v, i) => `
-            <div class="admin-item">
-              <strong>${v.date}</strong> · ${v.categorie} · ${v.produit} · ${v.quantite} × ${v.prixUnitaire.toLocaleString('fr-FR')} FCFA
-              <button onclick="supprimerVente(${ventes.length - 1 - i})">✕</button>
-            </div>`).join("")
-        : "<p>Aucune vente enregistrée.</p>";
-
-      // Coûts par défaut
-      document.getElementById("coutsParDefaut").innerHTML = Object.entries(coutsDefaut).map(([key, val]) => `
-        <div class="admin-item">
-          <strong>${key}</strong> : <input type="number" value="${val}" onchange="majCoutDefaut('${key}', this.value)" style="width:100px;">
+    function afficherBilan(bilan, id) {
+      document.getElementById(id).innerHTML = Object.values(bilan).map(b => `
+        <div class="bloc-carte">
+          <h3>${b.nom}</h3>
+          <p>Quantité : <strong>${b.quantite}</strong></p>
+          <p>CA : <strong>${b.ca.toLocaleString('fr-FR')} FCFA</strong></p>
+          <p>Bénéfice net : <strong>${b.benefice.toLocaleString('fr-FR')} FCFA</strong></p>
         </div>
       `).join("");
     }
 
-    window.supprimerVente = (index) => {
-      const ventes = getVentes();
-      ventes.splice(index, 1);
-      saveVentes(ventes);
-      chargerAdmin();
-    };
-
-    window.majCoutDefaut = (key, val) => {
-      coutsDefaut[key] = parseFloat(val);
-      localStorage.setItem("jacyyy_couts_defaut", JSON.stringify(coutsDefaut));
-    };
-  
-    // ---------- PARFUMS ----------
-    function getParfums() {
-      return JSON.parse(localStorage.getItem("jacyyy_parfums") || "[]");
-    }
-    function saveParfums(list) {
-      localStorage.setItem("jacyyy_parfums", JSON.stringify(list));
-    }
-
-    function afficherParfums() {
-      const parfums = getParfums();
-      document.getElementById("gestionParfums").innerHTML = parfums.length
-        ? parfums.map((p, i) => `
-            <div class="admin-item">
-              <strong>${p.nom}</strong> · ${p.prix.toLocaleString('fr-FR')} FCFA · 
-              <span class="statut statut-${p.statut}">${p.statut === "disponible" ? "✅ Disponible" : p.statut === "epuise" ? "⛔ Épuisé" : "⏳ À venir"}</span>
-              <div class="actions">
-                <button onclick="setStatut(${i}, 'disponible')">Disponible</button>
-                <button onclick="setStatut(${i}, 'epuise')">Épuisé</button>
-                <button onclick="setStatut(${i}, 'avenir')">À venir</button>
-                <button onclick="supprimerParfum(${i})">Supprimer</button>
-              </div>
-            </div>
-          `).join("")
-        : "<p>Aucun parfum ajouté.</p>";
-    }
-
-    window.setStatut = (i, statut) => {
-      const parfums = getParfums();
-      parfums[i].statut = statut;
-      saveParfums(parfums);
+    function chargerAdmin() {
       afficherParfums();
-    };
-
-    window.supprimerParfum = (i) => {
-      const parfums = getParfums();
-      parfums.splice(i, 1);
-      saveParfums(parfums);
-      afficherParfums();
-    };
-
-    document.getElementById("formParfum").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const parfums = getParfums();
-      parfums.push({
-        nom: document.getElementById("nomParfum").value,
-        desc: document.getElementById("descParfum").value,
-        prix: parseInt(document.getElementById("prixParfum").value),
-        cat: document.getElementById("catParfum").value,
-        statut: document.getElementById("statutParfum").value
-      });
-      saveParfums(parfums);
-      e.target.reset();
-      afficherParfums();
-    });
-
-    // Appel dans chargerAdmin
-    
-  
-    // ---------- STOCK DU JOUR ----------
-    function getStock() {
-      return JSON.parse(localStorage.getItem("jacyyy_stock_jour") || "{}");
-    }
-    function saveStock(stock) {
-      localStorage.setItem("jacyyy_stock_jour", JSON.stringify(stock));
-    }
-
-    function afficherStock() {
-      const parfums = getParfums();
-      const stock = getStock();
-
-      if (parfums.length === 0) {
-        document.getElementById("stockJour").innerHTML = "<p>Aucun parfum. Ajoutez d'abord des parfums dans la section Gestion des parfums.</p>";
-        return;
-      }
-
-      document.getElementById("stockJour").innerHTML = parfums.map((p, i) => {
-        const s = stock[i] !== undefined ? stock[i] : 0;
-        return `
-          <div class="admin-item">
-            <strong>${p.nom}</strong>
-            <input type="number" min="0" value="${s}" onchange="majStock(${i}, this.value)" style="width:80px; margin-left:10px;">
-            ${s === 0 ? '<span class="statut statut-epuise">Épuisé</span>' : '<span class="statut statut-disponible">'+s+' en stock</span>'}
-          </div>
-        `;
-      }).join("");
-    }
-
-    window.majStock = (i, val) => {
-      const stock = getStock();
-      stock[i] = parseInt(val) || 0;
-      saveStock(stock);
       afficherStock();
+      const ventes = getVentes();
+      afficherBilan(calculerBilan(ventes, null, null), "bilanGlobal");
+      const ilYa3Mois = new Date(); ilYa3Mois.setMonth(ilYa3Mois.getMonth() - 3);
+      afficherBilan(calculerBilan(ventes, ilYa3Mois.toISOString().slice(0, 10), null), "bilan3Mois");
 
-      // Sync avec le statut du parfum
-      const parfums = getParfums();
-      if (parfums[i]) {
-        parfums[i].statut = stock[i] === 0 ? "epuise" : "disponible";
-        saveParfums(parfums);
-        afficherParfums();
-      }
-    };
-
-    
-  
-    // ---------- AVIS ----------
-    function getAvis() {
-      return JSON.parse(localStorage.getItem("jacyyy_avis") || "[]");
-    }
-    function saveAvis(list) {
-      localStorage.setItem("jacyyy_avis", JSON.stringify(list));
-    }
-
-    function afficherAvisAdmin() {
-      const avis = getAvis();
-      const container = document.getElementById("gestionAvis");
-      if (!container) return;
-
-      container.innerHTML = avis.length
-        ? avis.map((a, i) => `
+      document.getElementById("listeVentes").innerHTML = ventes.length
+        ? ventes.slice(-10).reverse().map((v, i) => `
             <div class="admin-item">
-              <strong>${a.prenom}</strong> · ${a.date} · 
-              <span class="statut statut-${a.statut === "valide" ? "disponible" : a.statut === "refuse" ? "epuise" : "avenir"}">
-                ${a.statut === "valide" ? "✅ Validé" : a.statut === "refuse" ? "❌ Refusé" : "⏳ En attente"}
-              </span>
-              <p style="font-size:12px;margin:6px 0;">« ${a.texte} »</p>
-              ${a.photo ? `<img src="${a.photo}" alt="" style="width:70px;height:70px;border-radius:50%;object-fit:cover;">` : ""}
-              <div class="actions">
-                <button onclick="validerAvis(${i})">Valider</button>
-                <button onclick="refuserAvis(${i})">Refuser</button>
-                <button onclick="supprimerAvis(${i})">Supprimer</button>
-              </div>
-            </div>
-          `).join("")
-        : "<p>Aucun avis pour l'instant.</p>";
+              <strong>${v.date}</strong> · ${v.categorie} · ${v.produit} · ${v.quantite} × ${v.prixUnitaire} FCFA
+              <button onclick="supprimerVente(${ventes.length - 1 - i})">✕</button>
+            </div>`).join("")
+        : "<p>Aucune vente.</p>";
     }
 
-    window.validerAvis = (i) => {
-      const avis = getAvis();
-      avis[i].statut = "valide";
-      saveAvis(avis);
-      afficherAvisAdmin();
-    };
-    window.refuserAvis = (i) => {
-      const avis = getAvis();
-      avis[i].statut = "refuse";
-      saveAvis(avis);
-      afficherAvisAdmin();
-    };
-    window.supprimerAvis = (i) => {
-      const avis = getAvis();
-      avis.splice(i, 1);
-      saveAvis(avis);
-      afficherAvisAdmin();
-    };
-
-    
-  
-    // ---- LOGIN ADMIN ----
-    
-    }
-
-  
-    // ---- LOGIN ADMIN (propre) ----
-    const _btnLogin = document.getElementById("btnLogin");
-    if (_btnLogin) {
-      _btnLogin.addEventListener("click", () => {
-        const mdp = document.getElementById("mdpAdmin").value;
-        if (mdp === MDP) {
-          document.getElementById("adminLogin").style.display = "none";
-          document.getElementById("adminPanel").style.display = "block";
-          if (typeof chargerAdmin === "function") chargerAdmin();
-        } else {
-          alert("Mot de passe incorrect");
-        }
-      });
-    }
-
+    window.supprimerVente = (i) => { const v = getVentes(); v.splice(i, 1); saveVentes(v); chargerAdmin(); };
   </script>
 </body>
 </html>
