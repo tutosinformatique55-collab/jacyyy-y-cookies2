@@ -1,4 +1,3 @@
-// ========== PARFUMS AVEC VRAIES PHOTOS ==========
 const PARFUMS = [
   { id: 1, nom: "Classique", desc: "Vanille, pépites fondantes", prix: 1500, cat: "classique", img: "images/classique.png", dispo: true, nouveau: false },
   { id: 2, nom: "Chocolat au lait", desc: "Grosses pépites fondantes", prix: 1500, cat: "chocolat", img: "images/chocolat-lait.png", dispo: true, nouveau: false },
@@ -14,12 +13,6 @@ const PARFUMS = [
 let tailleBox = 6;
 let box = [];
 let filtreActif = "tous";
-
-const boxSauvee = JSON.parse(localStorage.getItem("jacyyy_box") || "[]");
-if (boxSauvee.length) {
-  box = boxSauvee;
-  localStorage.removeItem("jacyyy_box");
-}
 
 const grille = document.getElementById("grille");
 const boxGrid = document.getElementById("boxGrid");
@@ -69,7 +62,6 @@ function ajouterCookie(id, cardEl) {
   box.push(id);
   renderGrille();
   renderBox();
-
   const img = cardEl.querySelector(".cookie-img");
   const start = img.getBoundingClientRect();
   const slot = boxGrid.querySelectorAll(".box-slot")[box.length - 1];
@@ -96,11 +88,9 @@ function renderBox() {
   if (!boxGrid) return;
   boxGrid.innerHTML = "";
   boxGrid.style.gridTemplateColumns = tailleBox === 12 ? "repeat(4, 1fr)" : "repeat(3, 1fr)";
-
   for (let i = 0; i < tailleBox; i++) {
     const slot = document.createElement("div");
     slot.className = "box-slot" + (box[i] ? " rempli" : "");
-
     if (box[i]) {
       const p = PARFUMS.find(x => x.id === box[i]);
       if (p) {
@@ -112,10 +102,8 @@ function renderBox() {
     }
     boxGrid.appendChild(slot);
   }
-
   const restant = tailleBox - box.length;
   compteur.textContent = `${box.length} sur ${tailleBox} cookies`;
-
   if (restant > 0) {
     btnPanier.disabled = true;
     btnPanier.textContent = `Encore ${restant} à choisir`;
@@ -171,17 +159,12 @@ document.getElementById("btnVider")?.addEventListener("click", () => {
   renderBox();
 });
 
-document.addEventListener("DOMContentLoaded", () => {
-  const b = document.getElementById("btnPanier");
-  if (b) {
-    b.addEventListener("click", () => {
-      if (b.disabled) return;
-      const total = box.reduce((s, id) => s + (PARFUMS.find(p => p.id === id)?.prix || 0), 0);
-      localStorage.setItem("jacyyy_box_final", JSON.stringify(box));
-      localStorage.setItem("jacyyy_total", total);
-      window.location.href = "box-finale.html";
-    });
-  }
+document.getElementById("btnPanier")?.addEventListener("click", () => {
+  if (btnPanier.disabled) return;
+  const total = box.reduce((s, id) => s + (PARFUMS.find(p => p.id === id)?.prix || 0), 0);
+  localStorage.setItem("jacyyy_box_final", JSON.stringify(box));
+  localStorage.setItem("jacyyy_total", total);
+  window.location.href = "box-finale.html";
 });
 
 if (grille) {

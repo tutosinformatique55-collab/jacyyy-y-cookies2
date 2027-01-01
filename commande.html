@@ -232,35 +232,7 @@
     });
   </script>
 
-  <script>
-    // Soumission : enregistrer la commande + rediriger vers la confirmation
-    document.getElementById("formCommande").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const numCommande = "JC-" + Date.now().toString().slice(-6);
-
-      const data = {
-        num: numCommande,
-        prenom: prenom.value,
-        nom: nom.value,
-        tel: tel.value,
-        zone: document.querySelector('input[name="zone"]:checked').value,
-        quartier: quartier.value,
-        rue: rue.value,
-        repere: repere.value,
-        date: dateLivraison.value,
-        creneau: creneau.value,
-        mot: petitMot.value,
-        paiement: document.querySelector('input[name="paiement"]:checked').value,
-        box: boxIds,
-        total: totalBox + frais,
-        statut: "recue"
-      };
-
-      localStorage.setItem("jacyyy_commande_" + numCommande, JSON.stringify(data));
-      await enregistrerCommande(numCommande, data);
-      window.location.href = "confirmation.html?num=" + numCommande;
-    });
-  </script>
+  
 
 
 <script>
@@ -275,6 +247,46 @@
   majCompteurPanier();
   window.addEventListener("storage", majCompteurPanier);
 </script>
+
+
+  <script>
+    // Soumission : enregistrer la commande + rediriger vers confirmation
+    document.addEventListener("DOMContentLoaded", () => {
+      const form = document.getElementById("formCommande");
+      if (!form) return;
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const boxIds = JSON.parse(localStorage.getItem("jacyyy_box_final") || "[]");
+        const totalBox = parseInt(localStorage.getItem("jacyyy_total") || "0");
+
+        const frais = document.querySelector('input[name="zone"]:checked').value === "ntoum" ? 5000 : 3000;
+        const numCommande = "JC-" + Date.now().toString().slice(-6);
+
+        const data = {
+          num: numCommande,
+          prenom: document.getElementById("prenom").value,
+          nom: document.getElementById("nom").value,
+          tel: document.getElementById("tel").value,
+          zone: document.querySelector('input[name="zone"]:checked').value,
+          quartier: document.getElementById("quartier").value,
+          rue: document.getElementById("rue").value,
+          repere: document.getElementById("repere").value,
+          date: document.getElementById("dateLivraison").value,
+          creneau: document.getElementById("creneau").value,
+          mot: document.getElementById("petitMot").value,
+          paiement: document.querySelector('input[name="paiement"]:checked').value,
+          box: boxIds,
+          total: totalBox + frais,
+          statut: "recue"
+        };
+
+        localStorage.setItem("jacyyy_commande_" + numCommande, JSON.stringify(data));
+        window.location.href = "confirmation.html?num=" + numCommande;
+      });
+    });
+  </script>
 
 </body>
 </html>
