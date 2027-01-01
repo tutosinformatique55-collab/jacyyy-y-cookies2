@@ -37,7 +37,7 @@ function renderGrille() {
       const card = document.createElement("div");
       card.className = "cookie-card" + (p.dispo ? "" : " epuise");
       // On met l'image intégrée (SVG) car les fichiers images/ ne se chargent pas
-      const svgFallback = cookieDataURI(p.type || p.cat);
+      const svgFallback = p.img;
       card.innerHTML = `
         ${p.nouveau ? '<span class="tag-nouveau">Nouveau</span>' : ''}
         <img class="cookie-img" src="${svgFallback}" alt="${p.nom}">
@@ -104,8 +104,8 @@ function renderBox() {
     if (box[i]) {
       const p = PARFUMS.find(x => x.id === box[i]);
       if (p) {
-        const svg = cookieDataURI(p.type || p.cat);
-        slot.innerHTML = `<img src="${svg}" alt="">`;
+        const svg = p.img;
+        slot.innerHTML = `<img src="${p.img}" alt="">`;
         slot.addEventListener("click", () => retirerCookie(i));
       }
     } else {
