@@ -51,6 +51,9 @@
       <h2 class="final-titre">Votre box est prête</h2>
       <p class="final-aide">Touchez un cookie dans la box pour le retirer.</p>
 
+      
+      <div class="box-final-visuel" id="boxFinalVisuel"></div>
+
       <div class="final-recap" id="finalRecap"></div>
 
       <button class="btn-panier-final" id="btnPanierFinal">
@@ -106,6 +109,28 @@
       localStorage.removeItem("jacyyy_total");
       window.location.href = "composer.html";
     });
+  
+    // === Afficher les cookies dans la boîte ===
+    const PARFUMS_IMG = {
+      1: "images/classique.png",
+      2: "images/chocolat-lait.png",
+      3: "images/bissap.png",
+      4: "images/caramel.png",
+      5: "images/chocolat-blanc.png",
+      6: "images/coco.png",
+      7: "images/fruits-rouges.png",
+      8: "images/trois-chocolats.png",
+      9: "images/tout-chocolat.png"
+    };
+
+    const grilleDiv = document.getElementById("boxFinalVisuel");
+    if (grilleDiv) {
+      grilleDiv.innerHTML = boxIds.map(id => {
+        const img = PARFUMS_IMG[id] || "";
+        return `<div class="box-final-slot"><img src="${img}" alt=""></div>`;
+      }).join("");
+    }
+
   </script>
 </body>
 </html>

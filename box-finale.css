@@ -188,3 +188,27 @@ body {
   .nav { display: none; }
   .header { padding: 14px 18px; }
 }
+
+/* Grille des cookies dans la boîte finale */
+.box-final-visuel {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 16px auto 20px;
+  max-width: 340px;
+}
+.box-final-slot {
+  aspect-ratio: 1;
+  background: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 2px 6px rgba(139,41,66,.15);
+  overflow: hidden;
+}
+.box-final-slot img {
+  width: 85%;
+  height: 85%;
+  object-fit: contain;
+}
