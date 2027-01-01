@@ -102,6 +102,11 @@
         <div id="listeVentes"></div>
       </section>
 
+      <section class="admin-section">
+        <h2>⭐ Avis clients à valider</h2>
+        <div id="avisAdmin"></div>
+      </section>
+
     </div>
   </main>
 
@@ -270,6 +275,9 @@
     }
 
     window.supprimerVente = (i) => { const v = getVentes(); v.splice(i, 1); saveVentes(v); chargerAdmin(); };
+
+    // Appel affichage avis dans chargerAdmin
+    if (typeof afficherAvisAdmin === 'function') afficherAvisAdmin();
   
     // ---------- AVIS CLIENTS ----------
     function getAvis() {
@@ -326,11 +334,7 @@
 
     // Appel dans chargerAdmin
     if (typeof chargerAdmin === "function") {
-      const _oldChargerAdmin = chargerAdmin;
-      chargerAdmin = function() {
-        _oldChargerAdmin();
-        afficherAvisAdmin();
-      };
+      
     }
 
   </script>
