@@ -471,9 +471,14 @@
 
   
     // ---- LOGIN ADMIN ----
-    const btnLogin = document.getElementById("btnLogin");
-    if (btnLogin) {
-      btnLogin.addEventListener("click", () => {
+    
+    }
+
+  
+    // ---- LOGIN ADMIN (propre) ----
+    const _btnLogin = document.getElementById("btnLogin");
+    if (_btnLogin) {
+      _btnLogin.addEventListener("click", () => {
         const mdp = document.getElementById("mdpAdmin").value;
         if (mdp === MDP) {
           document.getElementById("adminLogin").style.display = "none";
