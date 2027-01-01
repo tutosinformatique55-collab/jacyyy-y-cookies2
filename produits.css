@@ -67,3 +67,12 @@
   display: block;
   filter: drop-shadow(0 8px 16px rgba(139,41,66,.25));
 }
+
+/* Rotation fluide des cookies */
+.produit-img {
+  animation: rotationDouce 20s linear infinite;
+}
+@keyframes rotationDouce {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
